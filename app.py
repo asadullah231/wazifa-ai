@@ -62,17 +62,20 @@ def window_text(s: dict) -> str:
 STATUS = {"Ready to apply": ("ready", "Ready to apply"), "Almost there": ("almost", "Almost there")}
 
 
+TYPE_SLUG = {t: t.lower().replace(" ", "-") for t in engine.TYPES}
+
+
 def card(r: dict) -> str:
+    """Ticket: match ring + naam + deadline countdown. Detail 'Why this result' me."""
     ev = r["_eval"]
     cls, label = STATUS.get(ev["status"], ("no", "Not a fit"))
+    typ = r.get("type", "Scholarship")
     sub = [r.get("country", ""), r.get("funding", "")] + (r.get("levels") or [])[:2]
-    if r.get("duration"):
-        sub.append(r["duration"])
     lead = ""
     if ev["gaps"]:
-        lead = f"<div class='lead fix'><b>To fix:</b> {E(ev['gaps'][0])}</div>"
+        lead = f"<div class='tk-lead fix'>To fix: {E(ev['gaps'][0])}</div>"
     elif ev["blockers"]:
-        lead = f"<div class='lead no'><b>Blocked:</b> {E(ev['blockers'][0])}</div>"
+        lead = f"<div class='tk-lead no'>Blocked: {E(ev['blockers'][0])}</div>"
     items = "".join(f"<li class='ok'>{E(m)}</li>" for m in ev["met"])
     items += "".join(f"<li class='fix'>{E(g)}</li>" for g in ev["gaps"])
     items += "".join(f"<li class='chk'>{E(x)}</li>" for x in ev.get("checks", []))
@@ -83,16 +86,26 @@ def card(r: dict) -> str:
             + f"<span>{len(ev['met'])} of {len(marks)} rules met</span></div>") if marks else ""
     reqs = (r.get("other_requirements") or [])[:3]
     also = f"<div class='also'><b>Also needs:</b> {E(' · '.join(reqs))}</div>" if reqs else ""
-    return (f"<article class='oc oc-{cls}' id='{viz.anchor(r)}'>"
-            f"<div class='oc-top'><span class='type'>{E(r.get('type', 'Scholarship'))}</span>"
-            f"<span class='st st-{cls}'><i></i>{label}</span></div>"
-            f"<h3 class='oc-name'>{E(r['name'])}</h3>"
-            f"<div class='oc-sub'>{E(' · '.join(x for x in sub if x))}</div>"
-            f"<div class='meter'><div class='bar'><i style='width:{ev['score']}%'></i></div><span>{ev['score']}% match</span></div>"
-            f"{dots}<div class='oc-when'><span>When</span>{E(window_text(r))}</div>{lead}"
-            f"<details><summary>Why this result</summary><ul class='checks'>{items}</ul>"
+    chip = ""
+    try:
+        d = date.fromisoformat(r.get("next_deadline") or "")
+        left = (d - date.today()).days
+        if left >= 0:
+            chip = (f"<div class='tk-cd{' hot' if left <= 60 else ''}'><b>{left}</b><span>days left</span>"
+                    f"<small>{d.strftime('%d %b')}</small></div>")
+    except ValueError:
+        pass
+    return (f"<article class='tk tk-{cls} ty-{TYPE_SLUG.get(typ, 'scholarship')}' id='{viz.anchor(r)}'>"
+            f"<div class='tk-ring' style='--p:{ev['score']}'><b>{ev['score']}<small>%</small></b><span>match</span></div>"
+            f"<div class='tk-main'><div class='tk-meta'><span class='tk-type'>{E(typ)}</span>"
+            f"<span class='tk-st'>{label}</span></div>"
+            f"<h3 class='tk-name'>{E(r['name'])}</h3>"
+            f"<div class='tk-sub'>{E(' · '.join(x for x in sub if x))}</div>"
+            f"<div class='tk-when'>{E(window_text(r))}</div>{lead}</div>"
+            f"<div class='tk-side'>{chip}<a class='tk-link' href='{E(r.get('official_url', '#'))}' target='_blank' "
+            f"rel='noopener'>Official site &#8599;</a></div>"
+            f"<details class='tk-why'><summary>Why this result</summary>{dots}<ul class='checks'>{items}</ul>"
             f"<div class='covers'><b>Covers:</b> {E(r.get('covers', ''))}</div>{also}</details>"
-            f"<a class='oc-link' href='{E(r.get('official_url', '#'))}' target='_blank' rel='noopener'>Official website &rarr;</a>"
             f"</article>")
 
 
