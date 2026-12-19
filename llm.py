@@ -1,5 +1,6 @@
 """LLM layer. Groq pehle (course stack), OpenRouter fallback. Dono OpenAI-compatible hain."""
 import json
+from datetime import date
 import os
 import re
 
@@ -45,6 +46,7 @@ def _json_from(text):
 
 PROFILE_SYS = """You read a student's CV or self description and return ONLY a JSON object with these keys:
 name (string), current_level (one of: Intermediate, Undergraduate, Masters, PhD),
+current_stage (one of: High school, Undergraduate student, Fresh graduate, Masters student, PhD student, Early-career professional, Mid-career professional; a graduate with 1-4 years of work is Early-career professional, 5+ years is Mid-career professional),
 target_level (one of: Undergraduate, Masters, PhD, Postdoc; the next degree they want, guess from context),
 field (string, their subject), cgpa (number as written, e.g. 3.4 or 78 for percent, null if absent),
 english_test (e.g. "IELTS 7.0", null if none), work_experience_years (number, 0 if none),
@@ -65,10 +67,10 @@ def _lang_line(lang):
 
 
 def action_plan(profile, s, ev, lang):
-    sys = ("You are a scholarship advisor for Pakistani students. Be concrete and honest. "
-           "Use only the scholarship facts given. Do not invent deadlines. " + _lang_line(lang))
+    sys = ("You are an opportunity advisor (scholarships, fellowships, exchanges, internships, competitions) for Pakistani students. Be concrete and honest. "
+           "Use only the opportunity facts given. Do not invent deadlines. " + _lang_line(lang))
     user = f"""Student profile: {json.dumps(profile, ensure_ascii=False)}
-Scholarship facts: {json.dumps(s, ensure_ascii=False)}
+Opportunity facts: {json.dumps(s, ensure_ascii=False)}
 Eligibility check: met={ev['met']}, gaps={ev['gaps']}, blockers={ev['blockers']}
 
 Write:
@@ -82,19 +84,40 @@ Format as markdown: each part as a '#### ' heading followed by '- ' bullet lines
 
 
 def draft_statement(profile, s, lang_note="English"):
-    sys = ("You write scholarship personal statements. Use ONLY facts from the profile. "
+    sys = ("You write personal statements for scholarship, fellowship and program applications. Use ONLY facts from the profile. "
            "Where a fact is missing, write a placeholder like [ADD: a time you led a team]. "
            "No cliches, no em dashes, no words like passionate, delve, leverage. Human and specific.")
     user = f"""Profile: {json.dumps(profile, ensure_ascii=False)}
-Scholarship: {s.get('name')} ({s.get('country')}). What it values: {s.get('other_requirements')}.
+Opportunity: {s.get('name')}, a {s.get('type', 'Scholarship')} ({s.get('country')}). What it values: {s.get('other_requirements')}.
 Write a 350-450 word personal statement draft in English: hook from their real story, why this field,
-why this scholarship and country, plan to give back to Pakistan. Then add 3 lines titled 'To make it stronger:'."""
+why this opportunity and country, plan to give back to Pakistan. Then add 3 lines titled 'To make it stronger:'."""
     return chat([{"role": "system", "content": sys}, {"role": "user", "content": user}],
                 temperature=0.6, max_tokens=1200)
 
 
 def ask(question, profile, s, lang):
-    sys = ("You answer questions about one scholarship for a Pakistani student. Use only the facts given; "
+    sys = ("You answer questions about one opportunity (scholarship, fellowship, program) for a Pakistani student. Use only the facts given; "
            "if not in the facts, say so and point to the official link. " + _lang_line(lang))
-    user = f"Scholarship facts: {json.dumps(s, ensure_ascii=False)}\nProfile: {json.dumps(profile, ensure_ascii=False)}\nQuestion: {question}"
+    user = f"Opportunity facts: {json.dumps(s, ensure_ascii=False)}\nProfile: {json.dumps(profile, ensure_ascii=False)}\nQuestion: {question}"
     return chat([{"role": "system", "content": sys}, {"role": "user", "content": user}], temperature=0.2, max_tokens=600)
+
+
+def roadmap(profile, rows, lang):
+    """12 mahine ka plan: top matches ki windows ko ek calendar me jorna."""
+    today = date.today().strftime("%d %b %Y")
+    picks = [{k: r.get(k) for k in ("name", "type", "country", "usual_window", "next_deadline", "duration")}
+             | {"status": r["_eval"]["status"], "gaps": r["_eval"]["gaps"]} for r in rows[:12]]
+    sys = ("You are an opportunity advisor for Pakistani students. Plan honestly using only the windows and deadlines given. "
+           "Never invent dates; if a window is vague say 'check the official page'. No em dashes. " + _lang_line(lang))
+    user = f"""Today is {today}. Student profile: {json.dumps(profile, ensure_ascii=False)}
+Their best matches with application windows: {json.dumps(picks, ensure_ascii=False)}
+
+Write a 12-month roadmap starting this month:
+#### The big picture
+- 2-3 bullets: the strongest path (which 3-4 opportunities to prioritise and why, mixing types like a scholarship plus a fellowship or exchange as a backup).
+#### Month by month
+- One bullet per month for the next 12 months, format 'Mon YYYY: action'. Put gap fixes (tests, experience, documents) early, applications inside their windows.
+#### Fix these first
+- The gaps that unlock the most opportunities, with how many matches each unlocks.
+Short bullets only."""
+    return chat([{"role": "system", "content": sys}, {"role": "user", "content": user}], temperature=0.3, max_tokens=1400)

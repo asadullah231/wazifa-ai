@@ -13,7 +13,7 @@ from pypdf import PdfReader
 import engine
 import llm
 
-st.set_page_config(page_title="Wazifa AI · Free scholarship advisor", page_icon="🎓", layout="wide")
+st.set_page_config(page_title="Wazifa AI · Free opportunity advisor", page_icon="🎓", layout="wide")
 st.markdown(f"<style>{(Path(__file__).parent / 'style.css').read_text(encoding='utf-8')}</style>", unsafe_allow_html=True)
 
 E = html.escape
@@ -21,7 +21,8 @@ E = html.escape
 # country -> 3 letter code (boarding pass route)
 CODES = {"UK": "GBR", "USA": "USA", "Germany": "DEU", "EU (multiple)": "EUR", "Japan": "JPN", "Turkey": "TUR",
          "Hungary": "HUN", "South Korea": "KOR", "China": "CHN", "Australia": "AUS", "Saudi Arabia": "SAU",
-         "Netherlands": "NLD", "France": "FRA", "Pakistan": "PAK"}
+         "Netherlands": "NLD", "France": "FRA", "Pakistan": "PAK", "Switzerland": "CHE", "Canada": "CAN",
+         "Philippines": "PHL", "Online": "WEB"}
 
 
 def code(country: str) -> str:
@@ -49,6 +50,20 @@ Leadership: General Secretary, student chemical engineering society (organised a
 Volunteering: taught science to 40 kids at a free evening school in his village for 2 years.
 Goal: Masters in Renewable Energy or Chemical Engineering abroad, fully funded, then work on clean fertilizer production in Pakistan."""
 
+SAMPLE_STUDENT = """Sara Khan (sample profile, not a real person)
+Age 20. BS Computer Science, 3rd year (6th semester), COMSATS University Islamabad, CGPA 3.6/4.0, expected graduation 2028.
+IELTS: not taken yet.
+Projects: built an Urdu speech-to-text app for a semester project; contributed 3 merged pull requests to an open source Python library.
+Leadership: lead organiser of the university Google Developer Student Club, ran 6 workshops for 250 students.
+Competitions: 2nd place in a national university hackathon (2026).
+Goal: a summer research internship or open source program abroad now, then a fully funded Masters in AI."""
+
+def load_sample():
+    pick = st.session_state.sample_pick
+    if pick != "Try a sample":
+        st.session_state.cv_text = SAMPLE_CV if pick.startswith("Graduate") else SAMPLE_STUDENT
+
+
 if "profile" not in st.session_state:
     st.session_state.profile = None
 
@@ -57,13 +72,13 @@ scholarships = engine.load_scholarships()
 # ---------- Sidebar ----------
 with st.sidebar:
     st.markdown("<div class='side-brand'>Wazifa<span>.</span>AI</div>", unsafe_allow_html=True)
-    st.caption("A free scholarship advisor for every Pakistani student.")
+    st.caption("A free opportunity advisor for every Pakistani student.")
     lang = st.radio("Advice language", ["English", "Roman Urdu"], horizontal=True)
     _, model, provider = llm.get_client()
     st.caption(f"AI: {provider or 'not connected'} · {model or 'add GROQ_API_KEY'}")
     st.markdown("<div class='section-lbl' style='margin-top:18px'>How it works</div>"
-                "<ol class='side-steps'><li>Reads your CV</li><li>Checks each scholarship's official rules</li>"
-                "<li>Shows what you are missing</li><li>Writes your plan and statement</li></ol>", unsafe_allow_html=True)
+                "<ol class='side-steps'><li>Reads your CV</li><li>Checks each opportunity's official rules</li>"
+                "<li>Shows what you are missing</li><li>Plans your next 12 months</li></ol>", unsafe_allow_html=True)
     st.caption("Rules come from official websites, checked 19 Dec 2026. Always confirm dates on the official link before applying.")
 
 # ---------- Hero: passport cover + departures board ----------
@@ -73,21 +88,22 @@ for s in scholarships:
     if c not in dests and c != "PAK":
         dests.append(c)
 tiles = "".join(f"<span class='tile'>{c}</span>" for c in dests)
-intl = sum(1 for s in scholarships if code(s.get("country", "")) != "PAK")
+from collections import Counter
+by_type = Counter(s.get("type", "Scholarship") for s in scholarships)
+type_line = " &nbsp;·&nbsp; ".join(f"<b>{n}</b> {t.lower()}{'s' if n > 1 else ''}" for t, n in by_type.most_common())
 st.markdown(
     "<div class='hero'>"
-    "<div class='hero-eyebrow'>Wazifa AI · Free scholarship advisor</div>"
-    "<div class='hero-title'>Which scholarships will <em>actually</em> take you?</div>"
-    f"<p class='hero-sub'>Upload your CV. Wazifa checks it against the official rules of {len(scholarships)} scholarships, "
-    "shows exactly what you are missing, and writes your application plan. No consultant, no fee.</p>"
+    "<div class='hero-eyebrow'>Scholarships · Fellowships · Exchanges · Internships · Summer schools · Competitions</div>"
+    "<div class='hero-title'>Which opportunities will <em>actually</em> take you?</div>"
+    f"<p class='hero-sub'>Upload your CV. Wazifa checks it against the official rules of {len(scholarships)} opportunities, "
+    "shows exactly what you are missing, and plans your next 12 months. No consultant, no fee.</p>"
     "<div class='board'><span class='board-lbl'>DEPARTURES</span><span class='tile home'>PAK</span>"
     f"<span class='board-arrow'>&rarr;</span>{tiles}</div>"
-    f"<div class='facts'><b>{intl}</b> international + <b>{len(scholarships) - intl}</b> Pakistani scholarships "
-    "&nbsp;·&nbsp; <b>Rs 0</b> to use &nbsp;·&nbsp; about <b>2 minutes</b> from CV to plan</div>"
+    f"<div class='facts'>{type_line} &nbsp;·&nbsp; all checked on official sites &nbsp;·&nbsp; <b>Rs 0</b> to use</div>"
     "</div>", unsafe_allow_html=True)
 st.write("")
 
-tab1, tab2, tab3 = st.tabs(["1 · Your profile", "2 · Your matches", "3 · Plan and statement"])
+tab1, tab2, tab3 = st.tabs(["1 · Your profile", "2 · Your matches", "3 · Roadmap and applications"])
 
 # ---------- Tab 1: Profile ----------
 with tab1:
@@ -98,10 +114,10 @@ with tab1:
         text = st.text_area("Or write it here", height=190, key="cv_text",
                             placeholder="Degree, CGPA, English test, work experience, projects, what you want to study...")
         b1, b2 = st.columns([1, 2])
-        b1.button("Use a sample profile", use_container_width=True,
-                  on_click=lambda: st.session_state.update(cv_text=SAMPLE_CV))
-        if text.startswith("Ali Raza (sample"):
-            st.caption("Sample profile loaded. Ali Raza is not a real person.")
+        b1.selectbox("Try a sample", ["Try a sample", "Graduate (Ali)", "Student (Sara)"], key="sample_pick",
+                     label_visibility="collapsed", on_change=load_sample)
+        if "(sample profile" in text:
+            st.caption("Sample profile loaded. Not a real person.")
         go = b2.button("Analyse my profile", type="primary", use_container_width=True)
 
     if go:
@@ -145,14 +161,19 @@ with tab1:
                 p["work_experience_years"] = st.number_input("Work experience (years)", 0.0, 40.0,
                                                              float(p.get("work_experience_years") or 0), 0.5)
                 p["age"] = st.number_input("Age", 15, 60, int(p.get("age") or 23))
-            p["full_funding_only"] = st.checkbox("Fully funded only", value=True)
+                cur = engine.stage_of(p)
+                p["current_stage"] = st.selectbox("Where you are now", engine.STAGES,
+                                                  index=engine.STAGES.index(cur) if cur in engine.STAGES else 2)
+            p["want_types"] = st.multiselect("What are you looking for?", engine.TYPES, default=p.get("want_types") or engine.TYPES)
+            p["full_funding_only"] = st.checkbox("Scholarships: fully funded only", value=True)
             name = p.get("name") or "Student"
             chips = "".join(f"<span class='chip'>{E(a)}</span>" for a in (p.get("achievements") or [])[:5])
             mrz = "P&lt;PAK&lt;&lt;" + E(name.upper()[:24]).replace(" ", "&lt;") + "&lt;" * 14
             yrs = float(p.get("work_experience_years") or 0)
             fields = [("Name", name), ("Field", p.get("field") or "-"), ("Next degree", p.get("target_level") or "-"),
                       ("CGPA", p.get("cgpa") or "-"), ("English test", p.get("english_test") or "None yet"),
-                      ("Experience", f"{yrs:g} year" + ("" if yrs == 1 else "s")), ("Age", p.get("age") or "-")]
+                      ("Experience", f"{yrs:g} year" + ("" if yrs == 1 else "s")), ("Age", p.get("age") or "-"),
+                      ("Now", engine.stage_of(p) or "-")]
             body = "".join(f"<div class='dp-f'><div class='k'>{k}</div><div class='v'>{E(str(v))}</div></div>" for k, v in fields)
             if chips:
                 body += f"<div class='dp-f wide'><div class='k'>Strengths found</div><div class='v'>{chips}</div></div>"
@@ -170,16 +191,42 @@ def boarding_pass(r: dict) -> str:
     items += "".join(f"<li class='chk'><span class='tag'>Check</span>{E(x)}</li>" for x in ev.get("checks", []))
     items += "".join(f"<li class='no'><span class='tag'>Blocks you</span>{E(x)}</li>" for x in ev["blockers"])
     meta = f"<span>{E(r.get('funding', ''))}</span>" + "".join(f"<span>{E(l)}</span>" for l in r.get("levels", []))
+    reqs = (r.get("other_requirements") or [])[:2]
+    also = f"<div class='bp-also'><span class='tag'>Also needs</span>{E(' · '.join(reqs))}</div>" if reqs else ""
+    dur = f"<div class='k'>Duration</div><div class='w'>{E(r['duration'])}</div>" if r.get("duration") else ""
     ctry = r.get("country", "")
     return (f"<div class='bp bp-{cls}'><div class='bp-main'>"
             f"<div class='bp-route'><span class='code'>PAK</span><span class='path'></span>"
-            f"<span class='code'>{code(ctry)}</span><span class='ctry'>{E(ctry)}</span></div>"
+            f"<span class='code'>{code(ctry)}</span><span class='ctry'>{E(ctry)}</span>"
+            f"<span class='kind'>{E(r.get('type', 'Scholarship'))}</span></div>"
             f"<div class='bp-name'>{E(r['name'])}</div><div class='bp-meta'>{meta}</div>"
-            f"<div class='bp-covers'>{E(r.get('covers', ''))}</div><ul class='bp-checks'>{items}</ul>"
+            f"<div class='bp-covers'>{E(r.get('covers', ''))}</div><ul class='bp-checks'>{items}</ul>{also}"
             f"<a class='bp-link' href='{E(r.get('official_url', '#'))}' target='_blank' rel='noopener'>Official website &#8599;</a></div>"
             f"<div class='bp-stub'><div class='k'>Match</div><div class='v'>{ev['score']}%</div>"
-            f"<div class='k'>Window</div><div class='w'>{E(window_text(r))}</div>"
+            f"<div class='k'>Window</div><div class='w'>{E(window_text(r))}</div>{dur}"
             f"<div class='stamp'>{stamp}<small>{sub}</small></div></div></div>")
+
+
+def deadline_radar(rows) -> str:
+    """Agle 120 din me band hone wale (sirf jo official date wale hain)."""
+    from datetime import date
+    today, soon = date.today(), []
+    for r in rows:
+        if r["_eval"]["status"] == "Not eligible" or not r.get("next_deadline"):
+            continue
+        try:
+            d = date.fromisoformat(r["next_deadline"])
+        except ValueError:
+            continue
+        if 0 <= (d - today).days <= 120:
+            soon.append((d, r))
+    if not soon:
+        return ""
+    soon.sort(key=lambda x: x[0])
+    items = "".join(
+        f"<div class='rd'><div class='rd-d'>{d.strftime('%d %b')}</div><div class='rd-n'>{E(r['name'])}</div>"
+        f"<div class='rd-t'>{E(r.get('type', 'Scholarship'))} · {(d - today).days} days left</div></div>" for d, r in soon[:8])
+    return f"<div class='radar'><div class='section-lbl'>Closing soon for you</div><div class='rd-row'>{items}</div></div>"
 
 
 # ---------- Tab 2: Matches ----------
@@ -188,7 +235,8 @@ with tab2:
     if not p:
         st.info("Start in 'Your profile'. Upload a CV or try the sample profile.")
     else:
-        rows = engine.match_all(p, scholarships)
+        want = p.get("want_types") or engine.TYPES
+        rows = [r for r in engine.match_all(p, scholarships) if r.get("type", "Scholarship") in want]
         ready = [r for r in rows if r["_eval"]["status"] == "Ready to apply"]
         almost = [r for r in rows if r["_eval"]["status"] == "Almost there"]
         st.markdown(
@@ -197,12 +245,18 @@ with tab2:
             f"<div class='sum fix'><div class='n'>{len(almost)}</div><div class='t'>Almost there, gaps you can fix</div></div>"
             f"<div class='sum off'><div class='n'>{len(rows) - len(ready) - len(almost)}</div><div class='t'>Not a fit this cycle</div></div>"
             "</div>", unsafe_allow_html=True)
+        radar = deadline_radar(rows)
+        if radar:
+            st.markdown(radar, unsafe_allow_html=True)
         f1, f2 = st.columns([3, 2])
         countries = sorted({r.get("country", "") for r in rows})
-        pick = f1.multiselect("Filter by country", countries)
+        kinds = f1.multiselect("Type", sorted({r.get("type", "Scholarship") for r in rows}))
+        pick = f1.multiselect("Country", countries)
         f2.write("")
-        show_no = f2.toggle("Show scholarships you are not eligible for", value=False)
+        show_no = f2.toggle("Show ones you are not eligible for", value=False)
         for r in rows:
+            if kinds and r.get("type", "Scholarship") not in kinds:
+                continue
             if pick and r.get("country") not in pick:
                 continue
             if r["_eval"]["status"] == "Not eligible" and not show_no:
@@ -215,12 +269,24 @@ with tab3:
     if not p:
         st.info("Start in 'Your profile'. Upload a CV or try the sample profile.")
     else:
-        rows = [r for r in engine.match_all(p, scholarships) if r["_eval"]["status"] != "Not eligible"]
+        want = p.get("want_types") or engine.TYPES
+        rows = [r for r in engine.match_all(p, scholarships)
+                if r["_eval"]["status"] != "Not eligible" and r.get("type", "Scholarship") in want]
+        if rows:
+            st.markdown("<div class='section-lbl'>Your next 12 months</div>", unsafe_allow_html=True)
+            if st.button("Build my 12-month roadmap", type="primary"):
+                with st.spinner("Lining up your best opportunities month by month..."):
+                    st.session_state.roadmap = llm.roadmap(p, rows, lang)
+            if st.session_state.get("roadmap"):
+                with st.container(key="road_panel"):
+                    st.markdown(st.session_state.roadmap)
+                    st.download_button("Download roadmap", st.session_state.roadmap, file_name="wazifa-roadmap.md")
+            st.markdown("<div class='section-lbl' style='margin-top:26px'>Apply to one opportunity</div>", unsafe_allow_html=True)
         if not rows:
             st.warning("No open matches yet. Try another degree level or untick 'Fully funded only'.")
         else:
             names = [f"{r['name']} ({r['_eval']['status']}, {r['_eval']['score']}%)" for r in rows]
-            i = st.selectbox("Choose a scholarship", range(len(rows)), format_func=lambda k: names[k])
+            i = st.selectbox("Choose an opportunity", range(len(rows)), format_func=lambda k: names[k])
             s = rows[i]
             ev = s.pop("_eval")
             colA, colB = st.columns(2)
@@ -240,7 +306,7 @@ with tab3:
                 st.text_area("Edit freely", st.session_state.statement, height=380)
                 st.download_button("Download statement", st.session_state.statement, file_name="statement-draft.txt")
 
-            st.markdown("### Ask about this scholarship")
+            st.markdown("### Ask about this opportunity")
             q = st.chat_input("e.g. Can I apply in my final semester?")
             if q:
                 with st.chat_message("user"):

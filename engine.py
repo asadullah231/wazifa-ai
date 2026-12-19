@@ -5,14 +5,56 @@ import json
 import re
 from pathlib import Path
 
-DATA = Path(__file__).parent / "data" / "scholarships.json"
+DATA_DIR = Path(__file__).parent / "data"
 
 LEVELS = ["Undergraduate", "Masters", "PhD", "Postdoc", "Short course"]
+STAGES = ["High school", "Undergraduate student", "Fresh graduate", "Masters student", "PhD student",
+          "Early-career professional", "Mid-career professional"]
+TYPES = ["Scholarship", "Fellowship", "Leadership program", "Research grant", "Exchange program",
+         "Internship", "Summer school", "Competition"]
 
 
 def load_scholarships():
-    with open(DATA, encoding="utf-8") as f:
-        return json.load(f)
+    """Sab opportunities: scholarships.json + research_*.json (fellowships, exchanges, internships...)."""
+    rows, seen = [], set()
+    files = [DATA_DIR / "scholarships.json"] + sorted(DATA_DIR.glob("research_*.json"))
+    for fp in files:
+        try:
+            with open(fp, encoding="utf-8") as f:
+                data = json.load(f)
+        except (OSError, ValueError):
+            continue
+        for s in data:
+            if s.get("id") in seen:
+                continue
+            seen.add(s.get("id"))
+            s.setdefault("type", "Scholarship")
+            s.setdefault("stages", [])
+            rows.append(s)
+    return rows
+
+
+def stage_of(profile):
+    """Student abhi kis stage pe hai. LLM deta hai, warna level + experience se andaza."""
+    st = profile.get("current_stage")
+    if st in STAGES:
+        return st
+    lvl = (profile.get("current_level") or "").lower()
+    try:
+        wx = float(profile.get("work_experience_years") or 0)
+    except (TypeError, ValueError):
+        wx = 0
+    if "phd" in lvl:
+        return "PhD student"
+    if "master" in lvl:
+        return "Masters student"
+    if "intermediate" in lvl:
+        return "High school"
+    if wx >= 5:
+        return "Mid-career professional"
+    if wx >= 1:
+        return "Early-career professional"
+    return "Fresh graduate" if lvl else None
 
 
 def to_cgpa4(value):
@@ -76,10 +118,24 @@ def evaluate(profile, s):
     """Return dict: status, score (0-100), met, gaps (fixable), checks (confirm on site), blockers."""
     met, gaps, checks, blockers = [], [], [], []
 
-    if _level_ok(profile, s):
-        met.append(f"Offers {profile.get('target_level') or 'your level'}")
+    if s.get("type", "Scholarship") == "Scholarship":
+        if _level_ok(profile, s):
+            met.append(f"Offers {profile.get('target_level') or 'your level'}")
+            if stage_of(profile) in ("High school", "Undergraduate student", "Masters student") and \
+                    (profile.get("target_level") or "") in ("Masters", "PhD", "Postdoc"):
+                gaps.append("Finish your current degree first (most need it done before the course starts)")
+        else:
+            blockers.append(f"Only for {', '.join(s.get('levels', []))}")
     else:
-        blockers.append(f"Only for {', '.join(s.get('levels', []))}")
+        stage, stages = stage_of(profile), s.get("stages") or []
+        if not stages or not stage:
+            checks.append("Confirm who can apply on the official page")
+        elif s.get("levels") and set(s["levels"]) <= {"Postdoc"} and "phd" not in (profile.get("current_level") or "").lower():
+            blockers.append("Needs a completed PhD")
+        elif stage in stages:
+            met.append(f"Open to {stage.lower()}s")
+        else:
+            blockers.append(f"Only for {', '.join(x.lower() for x in stages)}")
 
     fr = _field_rule(profile, s)
     if fr == "ok":
@@ -136,7 +192,7 @@ def evaluate(profile, s):
     total = len(met) + len(gaps) + len(blockers) + 0.5 * len(checks)
     score = round(100 * len(met) / total) if total else 50
     score = min(100, score + country_bonus)
-    if profile.get("full_funding_only") and s.get("funding") != "Fully funded":
+    if profile.get("full_funding_only") and s.get("type", "Scholarship") == "Scholarship" and s.get("funding") != "Fully funded":
         blockers.append("Not fully funded")
 
     if blockers:

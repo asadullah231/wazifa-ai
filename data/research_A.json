@@ -1,0 +1,491 @@
+[
+ {
+  "id": "humphrey-fellowship-pakistan",
+  "name": "Hubert H. Humphrey Fellowship Program (Pakistan)",
+  "type": "Fellowship",
+  "country": "USA",
+  "provider": "U.S. Department of State via USEFP Pakistan",
+  "stages": [
+   "Mid-career professional"
+  ],
+  "levels": [],
+  "funding": "Fully funded",
+  "covers": "Tuition, airfare, textbooks, living stipend, health insurance",
+  "fields": [
+   "Any"
+  ],
+  "min_cgpa_4": null,
+  "english_test": "Duolingo, iBT TOEFL or IELTS score report",
+  "work_experience_years": 8,
+  "age_limit": null,
+  "max_age_note": null,
+  "other_requirements": [
+   "Pakistani citizen",
+   "16 years of education",
+   "8 to 18 years of progressively responsible work experience",
+   "Guaranteed re-employment in Pakistan",
+   "Not for university teachers or researchers without management duties",
+   "No US graduate study in last 7 years; no dual US nationals"
+  ],
+  "documents": [
+   "Online application",
+   "English test score report",
+   "Letter of reference (USEFP template)",
+   "Finalists: medical form, passport copy, NOC from employer"
+  ],
+  "duration": "10 to 12 months (non-degree coursework plus internship)",
+  "usual_window": "Opens around April, closes in May (last deadline 20 May 2026); interviews July to September",
+  "next_deadline": null,
+  "official_url": "https://www.usefp.org/scholarships/humphrey.cfm",
+  "verified_on": "2026-12-19",
+  "source_note": "USEFP Humphrey page: status Closed, deadline May 20, 2026; next cycle not yet announced"
+ },
+ {
+  "id": "fulbright-flta-pakistan",
+  "name": "Fulbright Foreign Language Teaching Assistant (FLTA) Program",
+  "type": "Fellowship",
+  "country": "USA",
+  "provider": "U.S. Department of State via USEFP Pakistan",
+  "stages": [
+   "Fresh graduate",
+   "Early-career professional"
+  ],
+  "levels": [],
+  "funding": "Fully funded",
+  "covers": "Tuition, airfare, textbooks, living stipend, health insurance",
+  "fields": [
+   "English teaching",
+   "Education"
+  ],
+  "min_cgpa_4": null,
+  "english_test": "Varies",
+  "work_experience_years": null,
+  "age_limit": null,
+  "max_age_note": "For young, early-career educators; no exact age stated",
+  "other_requirements": [
+   "Pakistani national living in Pakistan",
+   "16 years of education",
+   "Teaches English or related field at college/university level (vocational college teachers encouraged)",
+   "Teaching experience preferred",
+   "Dependents not allowed"
+  ],
+  "documents": [
+   "Online application",
+   "Academic transcripts",
+   "Letters of reference",
+   "Finalists: medical form, passport copy, NOC"
+  ],
+  "duration": "9 to 10 months (non-degree)",
+  "usual_window": "Opens in spring, closes in May (last deadline 13 May 2026)",
+  "next_deadline": null,
+  "official_url": "https://www.usefp.org/scholarships/flta.cfm",
+  "verified_on": "2026-12-19",
+  "source_note": "USEFP FLTA page: status Closed, deadline May 13, 2026"
+ },
+ {
+  "id": "pakistan-acumen-fellowship",
+  "name": "Pakistan Acumen Fellowship",
+  "type": "Leadership program",
+  "country": "Pakistan",
+  "provider": "Acumen Academy",
+  "stages": [
+   "Mid-career professional"
+  ],
+  "levels": [],
+  "funding": "Free to join",
+  "covers": "Program costs, domestic travel, lodging, food and transport for in-person immersives (no stipend)",
+  "fields": [
+   "Social entrepreneurship",
+   "Poverty reduction"
+  ],
+  "min_cgpa_4": null,
+  "english_test": "Not required",
+  "work_experience_years": 7,
+  "age_limit": null,
+  "max_age_note": "Must be over 18",
+  "other_requirements": [
+   "Pakistan resident",
+   "Social entrepreneur or senior decision-maker working full-time on poverty solutions",
+   "English proficiency",
+   "100% attendance",
+   "One person per organization per year"
+  ],
+  "documents": [
+   "Online application"
+  ],
+  "duration": "8 months (hybrid)",
+  "usual_window": "Opens early July, closes mid August (2026: 6 July to 14 August); program starts 1 October",
+  "next_deadline": null,
+  "official_url": "https://fellowship.acumenacademy.org/pakistan/",
+  "verified_on": "2026-12-19",
+  "source_note": "Official Acumen Academy Pakistan page: applications closed, 2026 dates listed"
+ },
+ {
+  "id": "adb-japan-scholarship",
+  "name": "ADB-Japan Scholarship Program (JSP)",
+  "type": "Fellowship",
+  "country": "Multiple",
+  "provider": "Asian Development Bank and Government of Japan",
+  "stages": [
+   "Early-career professional",
+   "Mid-career professional"
+  ],
+  "levels": [
+   "Masters"
+  ],
+  "funding": "Fully funded",
+  "covers": "Full tuition, monthly allowance incl. housing, books, medical insurance, travel",
+  "fields": [
+   "Economics",
+   "Management",
+   "Science and technology",
+   "Development-related fields"
+  ],
+  "min_cgpa_4": null,
+  "english_test": "Varies",
+  "work_experience_years": 2,
+  "age_limit": 35,
+  "max_age_note": "No more than 35 at time of application",
+  "other_requirements": [
+   "Citizen of an ADB borrowing member (Pakistan eligible)",
+   "Bachelor's with superior academic record",
+   "Admission to a master's at a designated partner institution",
+   "Return home and work 2 years after study"
+  ],
+  "documents": [
+   "Partner institution application",
+   "ADB-JSP information sheet"
+  ],
+  "duration": "Length of master's program (typically 1 to 2 years)",
+  "usual_window": "Set by each partner institution",
+  "next_deadline": null,
+  "official_url": "https://www.adb.org/work-with-us/careers/japan-scholarship-program",
+  "verified_on": "2026-12-19",
+  "source_note": "ADB JSP page lists Pakistan as eligible; deadlines are per institution"
+ },
+ {
+  "id": "aspire-leaders-program",
+  "name": "Aspire Leaders Program",
+  "type": "Leadership program",
+  "country": "Online",
+  "provider": "Aspire Institute",
+  "stages": [
+   "Undergraduate student",
+   "Fresh graduate",
+   "Masters student"
+  ],
+  "levels": [],
+  "funding": "Free to join",
+  "covers": "Free online leadership course and certificate",
+  "fields": [
+   "Any"
+  ],
+  "min_cgpa_4": null,
+  "english_test": "Not required",
+  "work_experience_years": null,
+  "age_limit": 29,
+  "max_age_note": "Age 18 to 29",
+  "other_requirements": [
+   "Limited-income background or first-generation university student",
+   "Enrolled in or graduated from university (working graduates within 3 years of graduation)",
+   "Selection by lottery for 2027 cohorts"
+  ],
+  "documents": [
+   "Online application"
+  ],
+  "duration": "Short online cohort (exact length not stated)",
+  "usual_window": "2027 cohort applications open now, close 10 January 2027",
+  "next_deadline": "2027-01-10",
+  "official_url": "https://www.aspireleaders.org/",
+  "verified_on": "2026-12-19",
+  "source_note": "aspireleaders.org home page (deadline Jan 10, 2027) and FAQ (eligibility)"
+ },
+ {
+  "id": "swiss-government-excellence-research",
+  "name": "Swiss Government Excellence Scholarships (Research and PhD)",
+  "type": "Research grant",
+  "country": "Switzerland",
+  "provider": "Swiss Federal Commission for Scholarships (FCS), SERI",
+  "stages": [
+   "Masters student",
+   "PhD student",
+   "Early-career professional"
+  ],
+  "levels": [
+   "PhD",
+   "Postdoc"
+  ],
+  "funding": "Paid stipend",
+  "covers": "CHF 2,450 per month living allowance (tuition not covered)",
+  "fields": [
+   "Any"
+  ],
+  "min_cgpa_4": null,
+  "english_test": "Varies",
+  "work_experience_years": null,
+  "age_limit": 35,
+  "max_age_note": "Maximum age 35",
+  "other_requirements": [
+   "Completed master's degree",
+   "Supervisor in Switzerland must support the research proposal",
+   "Pakistan window via Embassy of Switzerland, Islamabad"
+  ],
+  "documents": [
+   "Online ESKAS application",
+   "Research proposal",
+   "Supervisor support letter"
+  ],
+  "duration": "1 year research fellowship or up to 3 years PhD",
+  "usual_window": "Opens 20 August, Pakistan deadline 31 October (2027-28 cycle)",
+  "next_deadline": null,
+  "official_url": "https://www.sbfi.admin.ch/scholarships_en",
+  "verified_on": "2026-12-19",
+  "source_note": "SBFI main page plus SBFI A-Z country list PDF (Pakistan: 20 Aug to 31 Oct 2026, research fellowship and PhD)"
+ },
+ {
+  "id": "humboldt-research-fellowship",
+  "name": "Humboldt Research Fellowship",
+  "type": "Research grant",
+  "country": "Germany",
+  "provider": "Alexander von Humboldt Foundation",
+  "stages": [
+   "Early-career professional",
+   "Mid-career professional"
+  ],
+  "levels": [
+   "Postdoc"
+  ],
+  "funding": "Paid stipend",
+  "covers": "EUR 3,000 per month (postdocs) or EUR 3,600 (experienced researchers), plus family, insurance and travel allowances, language course",
+  "fields": [
+   "Any"
+  ],
+  "min_cgpa_4": null,
+  "english_test": "Varies",
+  "work_experience_years": null,
+  "age_limit": null,
+  "max_age_note": "PhD within last 4 years (postdoc) or 12 years (experienced)",
+  "other_requirements": [
+   "Any nationality",
+   "German host who agrees to mentor",
+   "No more than 90 days in Germany in last 18 months",
+   "Publications record"
+  ],
+  "documents": [
+   "CV (2 pages)",
+   "Research outline (5 pages)",
+   "Publication list",
+   "1 to 3 key publications",
+   "Doctoral certificate",
+   "Two expert reviews",
+   "Host statement"
+  ],
+  "duration": "6 to 24 months",
+  "usual_window": "Three calls a year opening 15 March, 15 July, 15 November (each closes at 800 applications)",
+  "next_deadline": null,
+  "official_url": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship",
+  "verified_on": "2026-12-19",
+  "source_note": "Humboldt page: Nov 2026 call full, next call opens March 15, 2027"
+ },
+ {
+  "id": "yale-world-fellows",
+  "name": "Yale World Fellows Program",
+  "type": "Leadership program",
+  "country": "USA",
+  "provider": "Yale Jackson School of Global Affairs",
+  "stages": [
+   "Mid-career professional"
+  ],
+  "levels": [],
+  "funding": "Fully funded",
+  "covers": "Stipend, furnished apartment, medical insurance, round-trip travel, no tuition",
+  "fields": [
+   "Any"
+  ],
+  "min_cgpa_4": null,
+  "english_test": "Not required",
+  "work_experience_years": 5,
+  "age_limit": null,
+  "max_age_note": "5 to 25 years into career; no age limit (average 39)",
+  "other_requirements": [
+   "Non-US citizen",
+   "Fluent English",
+   "Not a full-time student or full-time academic",
+   "Significant national or international accomplishments"
+  ],
+  "documents": [
+   "Online application",
+   "Letters of recommendation"
+  ],
+  "duration": "4 months (mid August to mid December)",
+  "usual_window": "Closes early December (2027 program closed 2 December 2026); decisions by end of April",
+  "next_deadline": null,
+  "official_url": "https://jackson.yale.edu/international-leadership-center/yale-world-fellows",
+  "verified_on": "2026-12-19",
+  "source_note": "Yale Jackson World Fellows page: 2027 applications closed Dec 2"
+ },
+ {
+  "id": "kennedy-lugar-yes-pakistan",
+  "name": "Kennedy-Lugar Youth Exchange and Study (YES) Program",
+  "type": "Leadership program",
+  "country": "USA",
+  "provider": "U.S. Department of State (YES Programs)",
+  "stages": [
+   "High school"
+  ],
+  "levels": [],
+  "funding": "Fully funded",
+  "covers": "Round-trip airfare, host family, monthly stipend, health insurance, program activities",
+  "fields": [
+   "Any"
+  ],
+  "min_cgpa_4": null,
+  "english_test": "Varies",
+  "work_experience_years": null,
+  "age_limit": 17,
+  "max_age_note": "Age 15 to 17 at program start",
+  "other_requirements": [
+   "Pakistan in the 2027-28 cycle not yet confirmed, check the official page",
+   "Pakistani citizen living in Pakistan (no dual nationals)",
+   "Grade 8, 9, 10 or O Level 9/10",
+   "At least 60% overall and in English, Maths, Sciences",
+   "No prior US travel",
+   "Siblings/children of YES alumni not eligible"
+  ],
+  "documents": [
+   "English test",
+   "Proctored essay",
+   "YES application",
+   "Interview"
+  ],
+  "duration": "5 months (current cycle)",
+  "usual_window": "Last cycle closed 15 September 2026; 2027-28 opportunities via FLEX Global",
+  "next_deadline": null,
+  "official_url": "https://www.yesprograms.org/countries/pakistan",
+  "verified_on": "2026-12-19",
+  "source_note": "YES Pakistan country page; points to discoverflexglobal.org for 2027-28"
+ },
+ {
+  "id": "isdb-merit-scholarship-high-technology",
+  "name": "IsDB Merit Scholarship Program for High Technology (MSP)",
+  "type": "Research grant",
+  "country": "Multiple",
+  "provider": "Islamic Development Bank",
+  "stages": [
+   "Masters student",
+   "PhD student",
+   "Early-career professional"
+  ],
+  "levels": [
+   "PhD",
+   "Postdoc"
+  ],
+  "funding": "Fully funded",
+  "covers": "PhD study or postdoctoral research in applied sciences and high technology at institutions in IsDB member countries",
+  "fields": [
+   "Applied sciences",
+   "High technology"
+  ],
+  "min_cgpa_4": null,
+  "english_test": "Varies",
+  "work_experience_years": 2,
+  "age_limit": 35,
+  "max_age_note": "Up to 35 for PhD, up to 40 for postdoc",
+  "other_requirements": [
+   "Citizen of IsDB member country (Pakistan listed)",
+   "Master's for PhD; PhD for postdoc",
+   "2 years experience for PhD, 5 years for postdoc",
+   "Publication/research record",
+   "Command of language of host institution"
+  ],
+  "documents": [
+   "Online application (isdbscholarships.smartsimple.com)"
+  ],
+  "duration": "36 months PhD or 6 to 12 months postdoc",
+  "usual_window": "2027-2028 applications open now (deadline not shown on official page)",
+  "next_deadline": null,
+  "official_url": "https://www.isdb.org/scholarships",
+  "verified_on": "2026-12-19",
+  "source_note": "isdb.org/scholarships (2027-28 open) and official MSP booklet PDF (Pakistan listed, ages, experience, duration). Third-party sites cite 8 Jan 2027, not confirmed officially"
+ },
+ {
+  "id": "rotary-peace-fellowship",
+  "name": "Rotary Peace Fellowship",
+  "type": "Fellowship",
+  "country": "Multiple",
+  "provider": "Rotary International",
+  "stages": [
+   "Early-career professional",
+   "Mid-career professional"
+  ],
+  "levels": [
+   "Masters"
+  ],
+  "funding": "Fully funded",
+  "covers": "Master's degree or professional certificate in peace and conflict studies at Rotary Peace Centers",
+  "fields": [
+   "Peace and conflict",
+   "Development"
+  ],
+  "min_cgpa_4": null,
+  "english_test": "Varies",
+  "work_experience_years": 3,
+  "age_limit": null,
+  "max_age_note": "No age limit",
+  "other_requirements": [
+   "Bachelor's degree",
+   "3 years work experience (master's) or 5 years (certificate)",
+   "3-year gap since last degree",
+   "Not currently enrolled in a degree",
+   "Active Rotary members not eligible"
+  ],
+  "documents": [
+   "Online application"
+  ],
+  "duration": "Master's degree or certificate program (length set by each Peace Center)",
+  "usual_window": "Opens 1 February, closes 15 May (2028-29 application opens February 2027)",
+  "next_deadline": null,
+  "official_url": "https://my.rotary.org/en/peace-fellowship-application",
+  "verified_on": "2026-12-19",
+  "source_note": "rotary.org / my.rotary.org application pages via search (2027-28 closed, 2028-29 opens Feb 2027); program page fetch was rate-limited, duration not confirmed (rotary.org program page rate-limited during check; confirm details on site)"
+ },
+ {
+  "id": "msca-postdoctoral-fellowships",
+  "name": "Marie Sklodowska-Curie Postdoctoral Fellowships (European)",
+  "type": "Research grant",
+  "country": "Multiple",
+  "provider": "European Commission (Horizon Europe)",
+  "stages": [
+   "Early-career professional"
+  ],
+  "levels": [
+   "Postdoc"
+  ],
+  "funding": "Paid stipend",
+  "covers": "Living and mobility allowance, family allowance, research and training costs",
+  "fields": [
+   "Any"
+  ],
+  "min_cgpa_4": null,
+  "english_test": "Not required",
+  "work_experience_years": null,
+  "age_limit": null,
+  "max_age_note": "Max 8 years research experience after PhD",
+  "other_requirements": [
+   "Any nationality",
+   "PhD by call deadline",
+   "Host organisation in EU or associated country",
+   "Not lived/worked in host country more than 12 months in last 36 months"
+  ],
+  "documents": [
+   "Proposal via EU Funding and Tenders Portal",
+   "Host organisation support"
+  ],
+  "duration": "1 to 2 years",
+  "usual_window": "Annual call (check Funding and Tenders Portal for dates)",
+  "next_deadline": null,
+  "official_url": "https://marie-sklodowska-curie-actions.ec.europa.eu/actions/postdoctoral-fellowships",
+  "verified_on": "2026-12-19",
+  "source_note": "MSCA PF official page; call dates not listed on page"
+ }
+]

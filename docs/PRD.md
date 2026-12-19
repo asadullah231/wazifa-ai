@@ -8,7 +8,7 @@ Live app: [ADD Streamlit link] · Code: [ADD GitHub link] · Video: [ADD link]
 
 ## Bottom line
 
-Wazifa AI is a free scholarship advisor for Pakistani students. A student uploads a CV. In about two minutes the agent checks it against a verified list of real scholarships, shows which ones they can apply to now, which are one fixable step away (for example "take IELTS"), and then writes a week-by-week plan and a first personal statement draft from the student's own story. It replaces the paid consultant for the first, hardest step: knowing where to apply and what is missing.
+Wazifa AI is a free opportunity advisor for Pakistani students: scholarships, fellowships, leadership programs, research grants, internships, summer schools and competitions. A student uploads a CV. In about two minutes the agent checks it against a verified list of 51 real opportunities, shows which ones they can apply to now, which are one fixable step away (for example "take IELTS"), flags deadlines closing in the next 120 days, builds a 12-month roadmap across their best matches, and writes a week-by-week plan and a first personal statement draft from the student's own story. It replaces the paid consultant for the first, hardest step: knowing where to apply and what is missing.
 
 ---
 
@@ -78,7 +78,7 @@ We found no official figure for how many students miss deadlines, so we do not c
 | LLM | Groq API, Llama 3.3 70B (OpenRouter fallback) | Fast and free tier; OpenAI-compatible client |
 | CV reading | pypdf | Simple text extraction |
 | Eligibility | Python rule engine (engine.py) | Deterministic and explainable, no hallucinated "yes" |
-| Data | data/scholarships.json, verified against official sites | Easy to update, reviewable on GitHub |
+| Data | data/scholarships.json + data/research_A.json (fellowships, grants) + data/research_B.json (internships, competitions), verified against official sites | Easy to update, reviewable on GitHub |
 | Code | GitHub | Required submission link |
 
 Architecture: CV → AI extracts profile → rule engine checks every scholarship → gaps → AI writes plan and statement → student downloads.
@@ -101,7 +101,7 @@ Architecture: CV → AI extracts profile → rule engine checks every scholarshi
 
 ## 6. Scope
 
-**In scope (hackathon build):** R1 to R7, 26 verified scholarships (21 international, 5 Pakistani), English and Roman Urdu advice, deployed app, demo video.
+**In scope (hackathon build):** R1 to R7, 51 verified opportunities (26 scholarships, 10 internships, 4 fellowships, 4 leadership programs, 4 research grants, 2 competitions, 1 summer school), matching by the student's current stage (student, fresh graduate, early or mid-career), a deadline radar, a 12-month roadmap, English and Roman Urdu advice, deployed app, demo video.
 
 **Out of scope (later):** submitting applications for the student, Urdu script UI, deadline reminders on WhatsApp, automatic weekly re-check of scholarship websites, university admission matching, saved user accounts.
 
@@ -116,7 +116,7 @@ Architecture: CV → AI extracts profile → rule engine checks every scholarshi
 - *Is the deadline shown exact?* It shows the usual yearly window from the official site. Always confirm the exact date on the official link.
 - *Will it write my whole application?* No. It drafts a statement from your real facts. You finish and own it.
 - *Is my CV saved?* No, it is used only during your session.
-- *Which scholarships?* Fully funded international and major Pakistani schemes that accept Pakistani students.
+- *Which opportunities?* Fully funded international and major Pakistani scholarships, plus fellowships, internships, exchanges and competitions whose official pages confirm Pakistani applicants can apply. Programs we could not confirm (for example Global UGRAD after 2025, Obama Leaders Asia-Pacific) were left out.
 
 **Internal (hard questions)**
 - *Why not just use ChatGPT?* ChatGPT can invent rules and dates. Wazifa checks verified data with rules and gives the reason for every answer.

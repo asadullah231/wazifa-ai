@@ -1,0 +1,548 @@
+[
+ {
+  "id": "cern-summer-student-programme",
+  "name": "CERN Summer Student Programme",
+  "type": "Internship",
+  "country": "Switzerland",
+  "provider": "CERN",
+  "stages": [
+   "Undergraduate student",
+   "Masters student"
+  ],
+  "levels": [],
+  "funding": "Paid stipend",
+  "covers": "Net subsistence allowance of 94 CHF per day, CERN health insurance, travel to/from Geneva depending on circumstances, help finding housing",
+  "fields": [
+   "Physics",
+   "Engineering",
+   "Computer Science",
+   "Mathematics"
+  ],
+  "min_cgpa_4": null,
+  "english_test": "Not required",
+  "work_experience_years": null,
+  "age_limit": null,
+  "max_age_note": null,
+  "other_requirements": [
+   "At least 6 semesters of full-time university study completed",
+   "Must stay a full-time student during the programme (no PhD students)",
+   "Not a previous CERN summer student or more than 3 months at CERN",
+   "Good knowledge of English",
+   "Non-Member State track (8 weeks) for nationals of non-member countries"
+  ],
+  "documents": [
+   "CV in English or French",
+   "Online application",
+   "Academic reference letter",
+   "Enrolment certificate",
+   "Official transcripts"
+  ],
+  "duration": "8 to 13 weeks (Non-Member State track 8 weeks)",
+  "usual_window": "Opens late in the year for the following summer; exact 2027 dates not shown on the page",
+  "next_deadline": null,
+  "official_url": "https://careers.cern/summer",
+  "verified_on": "2026-12-19",
+  "source_note": "careers.cern/summer (listings titled 'Member and Non-Member State'); 2027 deadline not shown. Pakistan is a CERN Associate Member State."
+ },
+ {
+  "id": "kaust-vsrp",
+  "name": "KAUST Visiting Student Research Program (VSRP)",
+  "type": "Internship",
+  "country": "Saudi Arabia",
+  "provider": "King Abdullah University of Science and Technology (KAUST)",
+  "stages": [
+   "Undergraduate student",
+   "Masters student",
+   "Fresh graduate"
+  ],
+  "levels": [],
+  "funding": "Fully funded",
+  "covers": "USD 1,000 monthly stipend, housing (private room and bathroom), return airfare, tuition",
+  "fields": [
+   "STEM"
+  ],
+  "min_cgpa_4": 3.5,
+  "english_test": "IELTS 6.5 (min 6 each band) or equivalent; Duolingo 110 accepted",
+  "work_experience_years": null,
+  "age_limit": null,
+  "max_age_note": null,
+  "other_requirements": [
+   "3rd year or higher bachelor's, or master's student",
+   "Recent graduates eligible if degree completed within 1 year of start",
+   "Not open to current PhD candidates, KAUST students or alumni",
+   "One application at a time",
+   "No application fee"
+  ],
+  "documents": [
+   "Official English transcripts",
+   "One faculty recommendation letter",
+   "Passport valid 6+ months",
+   "Statement of purpose",
+   "CV",
+   "English test score"
+  ],
+  "duration": "2 to 6 months",
+  "usual_window": "Rolling, applications accepted year-round; flexible start dates",
+  "next_deadline": null,
+  "official_url": "https://admissions.kaust.edu.sa/study/internships",
+  "verified_on": "2026-12-19",
+  "source_note": "admissions.kaust.edu.sa/study/internships (vsrp.kaust.edu.sa redirects here); community of 100+ nationalities, no nationality restriction stated."
+ },
+ {
+  "id": "oist-research-internship",
+  "name": "OIST Research Internship",
+  "type": "Internship",
+  "country": "Japan",
+  "provider": "Okinawa Institute of Science and Technology (OIST)",
+  "stages": [
+   "Undergraduate student",
+   "Masters student",
+   "Fresh graduate"
+  ],
+  "levels": [],
+  "funding": "Fully funded",
+  "covers": "Allowance of 2,400 JPY per working day, furnished housing, one round-trip air ticket, shuttle bus pass, visa support",
+  "fields": [
+   "Any science field matching an OIST research unit"
+  ],
+  "min_cgpa_4": null,
+  "english_test": "Not required",
+  "work_experience_years": null,
+  "age_limit": null,
+  "max_age_note": null,
+  "other_requirements": [
+   "Last two years of bachelor's, any year of master's, or bachelor's/master's graduate",
+   "Current or former PhD students not eligible",
+   "Home institution approval if enrolled",
+   "Non-refundable application fee of 5,000 JPY"
+  ],
+  "documents": [
+   "Transcript and diploma or enrolment certificate",
+   "Statement of purpose (max 250 words)",
+   "CV",
+   "1 to 3 recommendation letters from professors",
+   "Passport scan",
+   "Recent ID photo",
+   "English score (optional)"
+  ],
+  "duration": "4 to 6 months",
+  "usual_window": "Two rounds: Spring round closes mid-October, Fall round closes mid-April",
+  "next_deadline": "2027-04-15",
+  "official_url": "https://www.oist.jp/admissions/research-internship/apply-research-internship",
+  "verified_on": "2026-12-19",
+  "source_note": "OIST apply page (Fall 2027 deadline 15 Apr 2027 23:59 JST, internship Oct 2027 to Mar 2028, schedule tentative) and program description page oist.jp/node/41237 (allowance, housing, airfare). Open to universities in Japan or overseas."
+ },
+ {
+  "id": "google-summer-of-code",
+  "name": "Google Summer of Code",
+  "type": "Internship",
+  "country": "Online",
+  "provider": "Google",
+  "stages": [
+   "Undergraduate student",
+   "Masters student",
+   "PhD student",
+   "Fresh graduate",
+   "Early-career professional"
+  ],
+  "levels": [],
+  "funding": "Paid stipend",
+  "covers": "Stipend paid to contributors who pass evaluations (amount set per country on the stipend page)",
+  "fields": [
+   "Computer Science",
+   "Software"
+  ],
+  "min_cgpa_4": null,
+  "english_test": "Not required",
+  "work_experience_years": null,
+  "age_limit": null,
+  "max_age_note": "Must be 18 or older at registration",
+  "other_requirements": [
+   "Must be a student or an open source beginner",
+   "Eligible to work in country of residence",
+   "Can only have been accepted once before",
+   "Not open to residents of Russia, Belarus, DNR/LNR or US-embargoed countries (Pakistan not excluded)"
+  ],
+  "documents": [
+   "Project proposal to a mentoring organization"
+  ],
+  "duration": "About 12 weeks (90, 175 or 350 hour projects; can extend to 22 weeks)",
+  "usual_window": "Contributor applications usually in spring; see the official timeline",
+  "next_deadline": null,
+  "official_url": "https://summerofcode.withgoogle.com/",
+  "verified_on": "2026-12-19",
+  "source_note": "summerofcode.withgoogle.com and developers.google.com/open-source/gsoc/faq (eligibility, excluded countries). 2027 dates not yet posted."
+ },
+ {
+  "id": "outreachy",
+  "name": "Outreachy Internships",
+  "type": "Internship",
+  "country": "Online",
+  "provider": "Outreachy (Software Freedom Conservancy)",
+  "stages": [
+   "Undergraduate student",
+   "Masters student",
+   "PhD student",
+   "Fresh graduate",
+   "Early-career professional",
+   "Mid-career professional"
+  ],
+  "levels": [],
+  "funding": "Paid stipend",
+  "covers": "USD 7,000 total stipend, fully remote",
+  "fields": [
+   "Open source software",
+   "Documentation",
+   "Design"
+  ],
+  "min_cgpa_4": null,
+  "english_test": "Not required",
+  "work_experience_years": null,
+  "age_limit": null,
+  "max_age_note": null,
+  "other_requirements": [
+   "Must face under-representation, systemic bias or discrimination in the tech industry where you live",
+   "Make contributions to a project during the contribution period"
+  ],
+  "documents": [
+   "Initial application with essay questions",
+   "Project contributions and final application"
+  ],
+  "duration": "3 months",
+  "usual_window": "Two cohorts: applications early February (May to August internship) and early-to-mid August (December to March internship)",
+  "next_deadline": null,
+  "official_url": "https://www.outreachy.org/",
+  "verified_on": "2026-12-19",
+  "source_note": "outreachy.org home page; no country list, eligibility based on discrimination where you live; remote so open worldwide. May 2027 cohort mentioned but dates not posted."
+ },
+ {
+  "id": "mitacs-globalink-research-internship",
+  "name": "Mitacs Globalink Research Internship",
+  "type": "Internship",
+  "country": "Canada",
+  "provider": "Mitacs",
+  "stages": [
+   "Undergraduate student"
+  ],
+  "levels": [],
+  "funding": "Fully funded",
+  "covers": "Airfare contribution, airport transfer, housing stipend, enrolment fee stipend, food and incidentals stipend, emergency health insurance",
+  "fields": [
+   "Any"
+  ],
+  "min_cgpa_4": null,
+  "english_test": "Not required",
+  "work_experience_years": null,
+  "age_limit": null,
+  "max_age_note": "Must be at least 18 when applying",
+  "other_requirements": [
+   "Full-time undergraduate (or combined bachelor's/master's) at a Pakistani university; master's-only students not eligible",
+   "Minimum cumulative 80% (Pakistan)",
+   "At least 2 years completed and 1 to 3 semesters left as of fall",
+   "Apply to 3+ projects in 3+ provinces",
+   "Not a previous Globalink intern"
+  ],
+  "documents": [
+   "Online application",
+   "Project selections",
+   "Transcripts"
+  ],
+  "duration": "12 weeks (between May and October)",
+  "usual_window": "Student call usually opens around June for about 6 weeks, for internships the next summer",
+  "next_deadline": null,
+  "official_url": "https://www.mitacs.ca/our-programs/globalink-research-internship-students/",
+  "verified_on": "2026-12-19",
+  "source_note": "Mitacs GRI page: Pakistan listed among eligible countries for 2027 cohort; 2027 student call already closed, next call (2028 internships) not announced."
+ },
+ {
+  "id": "summer-at-epfl",
+  "name": "Summer@EPFL",
+  "type": "Internship",
+  "country": "Switzerland",
+  "provider": "EPFL School of Computer and Communication Sciences",
+  "stages": [
+   "Undergraduate student",
+   "Masters student"
+  ],
+  "levels": [],
+  "funding": "Paid stipend",
+  "covers": "Fellowship stipend (amount not stated on the apply page); accommodation self-arranged",
+  "fields": [
+   "Computer Science",
+   "Communication Systems",
+   "Data Science"
+  ],
+  "min_cgpa_4": null,
+  "english_test": null,
+  "work_experience_years": null,
+  "age_limit": null,
+  "max_age_note": null,
+  "other_requirements": [
+   "Must still be enrolled in a bachelor's or master's during the fellowship",
+   "Not open to PhD students or EPFL students",
+   "Other disciplines need a strong record in computing"
+  ],
+  "documents": [
+   "CV",
+   "All university transcripts",
+   "Motivation letter (1 to 2 pages)"
+  ],
+  "duration": "Summer research fellowship (length not stated on apply page)",
+  "usual_window": "Opens a few weeks before a late-November deadline, for the following summer",
+  "next_deadline": "2027-11-28",
+  "official_url": "https://summer.epfl.ch/apply/",
+  "verified_on": "2026-12-19",
+  "source_note": "summer.epfl.ch/apply: summer 2027 round closed; next deadline Sun 28 Nov 2027 (AOE) for summer 2028. No nationality restriction stated."
+ },
+ {
+  "id": "world-bank-pioneers-internship",
+  "name": "World Bank Group Pioneers Internship",
+  "type": "Internship",
+  "country": "USA",
+  "provider": "World Bank Group",
+  "stages": [
+   "Undergraduate student",
+   "Masters student",
+   "PhD student"
+  ],
+  "levels": [],
+  "funding": "Paid stipend",
+  "covers": "Competitive hourly salary",
+  "fields": [
+   "Economics",
+   "Finance",
+   "Development",
+   "Any related field"
+  ],
+  "min_cgpa_4": null,
+  "english_test": "Not required",
+  "work_experience_years": null,
+  "age_limit": null,
+  "max_age_note": null,
+  "other_requirements": [
+   "Final-year undergraduate, or enrolled in master's or PhD",
+   "Fluent English",
+   "0 to 6 years of work experience",
+   "Citizen of a World Bank Group member country",
+   "Max 3 applications per cycle"
+  ],
+  "documents": [
+   "CV (max 2 pages)",
+   "Cover letter (max 1 page)",
+   "Transcripts or enrolment letter",
+   "University letter (for no-fee internships only)"
+  ],
+  "duration": null,
+  "usual_window": "Spring/Summer cycle opens January to February; Winter/Fall cycle opens July to August",
+  "next_deadline": null,
+  "official_url": "https://www.worldbank.org/en/about/careers/programs-and-internships/internship",
+  "verified_on": "2026-12-19",
+  "source_note": "World Bank internship page; Pakistan is a WBG member country. Duration not stated."
+ },
+ {
+  "id": "adb-internship-program",
+  "name": "Asian Development Bank Internship Program",
+  "type": "Internship",
+  "country": "Philippines",
+  "provider": "Asian Development Bank (ADB)",
+  "stages": [
+   "Masters student",
+   "PhD student"
+  ],
+  "levels": [],
+  "funding": "Partial",
+  "covers": "Stipend for the full internship, limited airfare contribution; intern pays housing, food and local transport",
+  "fields": [
+   "Economics",
+   "Finance",
+   "Development",
+   "Engineering",
+   "Any field related to ADB work"
+  ],
+  "min_cgpa_4": null,
+  "english_test": "Not required",
+  "work_experience_years": null,
+  "age_limit": null,
+  "max_age_note": null,
+  "other_requirements": [
+   "National of an ADB member country",
+   "Enrolled in master's or PhD at a school in an ADB member country for the whole internship",
+   "Excellent English",
+   "2 to 3 years relevant experience preferred",
+   "Undergraduates and past interns not eligible",
+   "Own comprehensive insurance"
+  ],
+  "documents": [
+   "CV",
+   "Proof of enrolment"
+  ],
+  "duration": "8 to 12 weeks",
+  "usual_window": "Applications in early year (2026 round closed 16 March), selection March to April, June start",
+  "next_deadline": null,
+  "official_url": "https://www.adb.org/work-with-us/careers/internship-program",
+  "verified_on": "2026-12-19",
+  "source_note": "ADB internship page; Pakistan is an ADB member. 2027 call not yet posted."
+ },
+ {
+  "id": "unicef-internship",
+  "name": "UNICEF Internship Programme",
+  "type": "Internship",
+  "country": "Multiple",
+  "provider": "UNICEF",
+  "stages": [
+   "Undergraduate student",
+   "Masters student",
+   "PhD student",
+   "Fresh graduate"
+  ],
+  "levels": [],
+  "funding": "Paid stipend",
+  "covers": "Monthly stipend; one-time travel/visa lump sum when funding allows",
+  "fields": [
+   "Any"
+  ],
+  "min_cgpa_4": null,
+  "english_test": "Not required",
+  "work_experience_years": null,
+  "age_limit": null,
+  "max_age_note": "Must be at least 18",
+  "other_requirements": [
+   "Enrolled in undergraduate, graduate or PhD, or graduated within the past 2 years",
+   "Proficient in English, French or Spanish",
+   "No relatives working at UNICEF"
+  ],
+  "documents": [
+   "Online profile and application on jobs.unicef.org"
+  ],
+  "duration": "6 to 26 weeks",
+  "usual_window": "Year-round, per vacancy on jobs.unicef.org",
+  "next_deadline": null,
+  "official_url": "https://www.unicef.org/careers/internships",
+  "verified_on": "2026-12-19",
+  "source_note": "unicef.org/careers/internships; no nationality restriction stated; offices worldwide including Pakistan."
+ },
+ {
+  "id": "hult-prize",
+  "name": "Hult Prize",
+  "type": "Competition",
+  "country": "Multiple",
+  "provider": "Hult Prize Foundation",
+  "stages": [
+   "Undergraduate student",
+   "Masters student",
+   "PhD student"
+  ],
+  "levels": [],
+  "funding": "Free to join",
+  "covers": "USD 1 million seed funding for the winning team (Foundation typically takes about 10% equity)",
+  "fields": [
+   "Any"
+  ],
+  "min_cgpa_4": null,
+  "english_test": "Not required",
+  "work_experience_years": null,
+  "age_limit": null,
+  "max_age_note": "Members must be at least 18",
+  "other_requirements": [
+   "Team of 2 to 4 students",
+   "Enrolled in a degree-granting program at registration",
+   "For-profit startup supporting at least one UN SDG"
+  ],
+  "documents": [
+   "Online registration",
+   "Startup pitch"
+  ],
+  "duration": "Year-long cycle: Qualifiers, Nationals, Digital Incubator, Global Accelerator, Global Finals",
+  "usual_window": "Runs September through September",
+  "next_deadline": null,
+  "official_url": "https://www.hultprize.org/how-it-works",
+  "verified_on": "2026-12-19",
+  "source_note": "hultprize.org and /how-it-works: open to students from almost every country (130+ countries). No dates listed."
+ },
+ {
+  "id": "microsoft-imagine-cup-2027",
+  "name": "Microsoft Imagine Cup 2027",
+  "type": "Competition",
+  "country": "Online",
+  "provider": "Microsoft",
+  "stages": [
+   "Undergraduate student",
+   "Masters student",
+   "PhD student",
+   "Fresh graduate",
+   "Early-career professional"
+  ],
+  "levels": [],
+  "funding": "Free to join",
+  "covers": "Prizes for category winners, Student Prize and three Finalists (amounts in official rules)",
+  "fields": [
+   "Developer Tools",
+   "Retail",
+   "Healthcare",
+   "Cybersecurity",
+   "Financial Services",
+   "Deep Tech",
+   "Student Startup"
+  ],
+  "min_cgpa_4": null,
+  "english_test": "Not required",
+  "work_experience_years": null,
+  "age_limit": null,
+  "max_age_note": "Entrants must be at least 18",
+  "other_requirements": [
+   "Startup registered as a legal entity founded on or after 2 Nov 2024",
+   "No Series C or later funding",
+   "Up to 4 team members",
+   "Solution must use 10 eligible Azure services by 28 Feb 2027",
+   "Not open to startups in comprehensively sanctioned regions (Pakistan not excluded)"
+  ],
+  "documents": [
+   "Application on Award Force",
+   "Pitch and demo"
+  ],
+  "duration": "Applications Nov 2026 to Feb 2027; finals April to June 2027",
+  "usual_window": "Rolling review 2 Nov 2026 to 28 Feb 2027",
+  "next_deadline": "2027-02-28",
+  "official_url": "https://imaginecup.microsoft.com/support/faq",
+  "verified_on": "2026-12-19",
+  "source_note": "Imagine Cup official FAQ: 2027 is for early-stage startups (students not required), has a Student Startup category; deadline 28 Feb 2027 11:59 pm CST."
+ },
+ {
+  "id": "yale-young-global-scholars",
+  "name": "Yale Young Global Scholars (YYGS)",
+  "type": "Summer school",
+  "country": "USA",
+  "provider": "Yale University",
+  "stages": [
+   "High school"
+  ],
+  "levels": [],
+  "funding": "Partial",
+  "covers": "Need-based financial aid available to students from all countries",
+  "fields": [
+   "Science and Technology",
+   "Politics, Law and Economics",
+   "Global Challenges"
+  ],
+  "min_cgpa_4": null,
+  "english_test": null,
+  "work_experience_years": null,
+  "age_limit": 18,
+  "max_age_note": "Must be 16 to 18 years old by 18 July 2027",
+  "other_requirements": [
+   "Current high school sophomore or junior (or international equivalent)",
+   "Graduating May/June 2028 or 2029",
+   "First-time participant",
+   "Able to follow a rigorous English curriculum"
+  ],
+  "documents": [
+   "Online application (see Required Components page)"
+  ],
+  "duration": "2 weeks (residential, sessions June 20 to July 30, 2027)",
+  "usual_window": "Opens mid-September, closes first week of January",
+  "next_deadline": null,
+  "official_url": "https://globalscholars.yale.edu/eligibility",
+  "verified_on": "2026-12-19",
+  "source_note": "globalscholars.yale.edu home and eligibility pages: accepts all countries; exact Jan 2027 deadline is on a separate Deadlines page not checked."
+ }
+]
