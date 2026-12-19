@@ -59,11 +59,44 @@ preferred_countries (list, empty if unknown).
 Use only facts in the text. Never invent. Unknown = null."""
 
 
+def _clean_profile(d):
+    """Model kabhi string ki jagah list/number bhej deta hai: sab ko sahi type me lao taake app crash na ho."""
+    if not isinstance(d, dict):
+        raise ValueError("profile is not an object")
+    for k in ("name", "field", "english_test", "current_stage", "target_degree", "stage", "degree"):
+        v = d.get(k)
+        if isinstance(v, list):
+            v = next((str(x) for x in v if x), None)
+        if v is not None and not isinstance(v, str):
+            v = str(v)
+        if k in d or v is not None:
+            d[k] = v.strip() if isinstance(v, str) else v
+    for k in ("achievements", "preferred_countries"):
+        v = d.get(k)
+        if v is None:
+            d[k] = []
+        elif isinstance(v, str):
+            d[k] = [v] if v.strip() else []
+        elif isinstance(v, list):
+            d[k] = [str(x) for x in v if x]
+    for k in ("cgpa", "work_experience_years", "age"):
+        v = d.get(k)
+        if isinstance(v, list):
+            v = v[0] if v else None
+        if isinstance(v, str):
+            m = re.search(r"\d+(?:\.\d+)?", v)
+            v = float(m.group()) if m else None
+        d[k] = v
+    if d.get("work_experience_years") is None:
+        d["work_experience_years"] = 0
+    return d
+
+
 def extract_profile(text):
     msgs = [{"role": "system", "content": PROFILE_SYS}, {"role": "user", "content": text[:12000]}]
     for attempt in range(3):  # kabhi kabhi model toota JSON deta hai: dobara poochho
         try:
-            return _json_from(chat(msgs, temperature=0, json_mode=attempt < 2))
+            return _clean_profile(_json_from(chat(msgs, temperature=0, json_mode=attempt < 2)))
         except (ValueError, json.JSONDecodeError):
             if attempt == 2:
                 raise RuntimeError("The AI returned an unreadable answer. Press the button again.")

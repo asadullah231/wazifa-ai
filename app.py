@@ -199,12 +199,18 @@ def apply_goals(p, g):
 def topbar(show_user=True):
     u = st.session_state.user
     with st.container(key="topbar"):
+        if not (show_user and u):
+            # landing: brand left, chip bilkul right edge pe
+            st.markdown(f"<div class='tb'><div class='brand'><span class='logo'>W</span>Wazifa AI</div>"
+                        f"<span class='chip-soft'><i class='dot'></i>{len(ops)} verified opportunities</span></div>",
+                        unsafe_allow_html=True)
+            return
         c1, c2, c3 = st.columns([6, 3, 1.3], vertical_alignment="center")
         c1.markdown("<div class='brand'><span class='logo'>W</span>Wazifa AI</div>", unsafe_allow_html=True)
         if show_user and u:
             c2.markdown(f"<div class='me'><span class='avatar sm'>{E(u['name'][:1].upper())}</span>{E(u['name'])}"
                         f"{' · demo' if u.get('demo') else ''}</div>", unsafe_allow_html=True)
-            c3.button("Sign out", on_click=sign_out, use_container_width=True)
+            c3.button("Sign out", on_click=sign_out)
         else:
             c2.markdown(f"<div class='me'><span class='chip-soft'><i class='dot'></i>{len(ops)} verified opportunities</span></div>",
                         unsafe_allow_html=True)
@@ -298,7 +304,9 @@ if not g or not g.get("done") or not st.session_state.profile:
                             "<div class='card-sub'>Pick everything you want. We will only show you these.</div>", unsafe_allow_html=True)
                 pick = st.pills("Goals", list(GOALS), selection_mode="multi", default=g["goals"] or None,
                                 label_visibility="collapsed", key="pick_goals")
-                if st.button("Continue", type="primary", disabled=not pick):
+                with st.container(key="nav1"):
+                    nxt = st.button("Continue", type="primary", disabled=not pick)
+                if nxt:
                     g["goals"] = list(pick)
                     st.session_state.step = 2
                     st.rerun()
@@ -314,11 +322,14 @@ if not g or not g.get("done") or not st.session_state.profile:
                             "<div class='card-sub'>Leave empty for anywhere.</div>", unsafe_allow_html=True)
                 regions = st.pills("Regions", list(REGIONS), selection_mode="multi", default=g["regions"] or None,
                                    label_visibility="collapsed", key="pick_regions")
-                b1, b2 = st.columns([1, 3])
-                if b1.button("Back"):
+                with st.container(key="nav2"):
+                    b1, b2 = st.columns(2)
+                    back = b1.button("Back")
+                    nxt = b2.button("Continue", type="primary", disabled=not stage)
+                if back:
                     st.session_state.step = 1
                     st.rerun()
-                if b2.button("Continue", type="primary", disabled=not stage):
+                if nxt:
                     g.update(stage=stage, degree=degree, regions=list(regions or []))
                     st.session_state.step = 3
                     if st.session_state.profile:  # CV pehle se hai: seedha matches
@@ -333,14 +344,16 @@ if not g or not g.get("done") or not st.session_state.profile:
                 up = st.file_uploader("CV (PDF)", type=["pdf"])
                 text = st.text_area("Or write it here", height=150, key="cv_text",
                                     placeholder="Degree, CGPA, English test, work experience, projects...")
-                b0, b1, b2 = st.columns([1, 1.6, 2])
-                if b0.button("Back"):
+                with st.container(key="nav3"):
+                    b0, b1, b2 = st.columns([1, 1.6, 2])
+                    back = b0.button("Back")
+                    b1.selectbox("Sample", ["Try a sample profile", "Graduate (Ali)", "Student (Sara)"], key="sample_pick",
+                                 label_visibility="collapsed", on_change=load_sample)
+                    go = b2.button("Show my matches", type="primary", use_container_width=True)
+                if back:
                     g["done"] = False
                     st.session_state.step = 2
                     st.rerun()
-                b1.selectbox("Sample", ["Try a sample profile", "Graduate (Ali)", "Student (Sara)"], key="sample_pick",
-                             label_visibility="collapsed", on_change=load_sample)
-                go = b2.button("Show my matches", type="primary", use_container_width=True)
                 if "(sample profile" in (text or ""):
                     st.caption("Sample profile loaded. Not a real person.")
                 if go:
@@ -369,21 +382,23 @@ if not g or not g.get("done") or not st.session_state.profile:
 
 # ================= 3. The app: only what fits =================
 topbar()
-p = st.session_state.profile
+p = st.session_state.profile = llm._clean_profile(st.session_state.profile)  # purane/ajeeb AI jawab bhi theek type me
 rows = relevant(p, g)
-name = (p.get("name") or st.session_state.user["name"]).split(" (")[0]
+name = str(p.get("name") or st.session_state.user["name"]).split(" (")[0]
 goal_chips = "".join(f"<span class='gchip'>{E(x)}</span>" for x in g["goals"])
 where = ", ".join(g.get("regions") or []) or "Anywhere"
 h1, h2 = st.columns([5, 1.4], vertical_alignment="bottom")
 h1.markdown(f"<div class='hello'>Hi {E(name.split()[0])}, here is what fits you</div>"
             f"<div class='gline'>{goal_chips}<span class='gwhere'>{E(g['stage'])} · {E(where)}</span></div>",
             unsafe_allow_html=True)
-if h2.button("Change my goals", use_container_width=True):
+with h2.container(key="chg"):
+    chg = st.button("Change my goals")
+if chg:
     g["done"] = False
     st.session_state.step = 1
     st.rerun()
 
-tab1, tab_ag, tab2, tab3 = st.tabs(["Your matches", "Your agent", "Roadmap", "Your profile"])
+tab1, tab_ag, tab2, tab3 = st.tabs(["Matches", "Agent", "Roadmap", "Profile"])
 
 with tab1:
     if not rows:
@@ -395,7 +410,8 @@ with tab1:
         f1, f3 = st.columns([3, 1.2], vertical_alignment="center")
         kinds = f1.pills("Type", sorted({r.get("type", "Scholarship") for r in rows}), selection_mode="multi",
                          label_visibility="collapsed")
-        show_no = f3.toggle("Show not a fit", value=False)
+        with f3.container(key="showno"):
+            show_no = st.toggle("Show not a fit", value=False)
         shown = [r for r in rows if (not kinds or r.get("type", "Scholarship") in kinds)
                  and (show_no or r["_eval"]["status"] != "Not eligible")]
         if not shown:
@@ -440,12 +456,12 @@ with tab_ag:
                         "<div class='ag-flow'><span>1 · Search the web</span><span>2 · Check the rules</span>"
                         "<span>3 · Draft your application</span><span>4 · You submit</span></div>", unsafe_allow_html=True)
             a1, a2 = st.columns([3, 2], vertical_alignment="center")
-            on = a1.toggle("Keep watching for me (every morning, 8 AM)", value=bool(g.get("agent_on")))
+            on = a1.toggle("Check for me every morning (8 AM)", value=bool(g.get("agent_on")))
             if on != bool(g.get("agent_on")):
                 g["agent_on"] = on
                 persist()
                 st.toast("Your agent will check every morning." if on else "Daily checks turned off.")
-            go = a2.button("Run my agent now", type="primary", use_container_width=True)
+            go = a2.button("Run my agent now", type="primary")
         if go:
             persist()  # agent ko latest goals + CV mile
             if not agent.run(me):
@@ -499,12 +515,13 @@ with tab_ag:
 
 with tab2:
     open_rows = [r for r in rows if r["_eval"]["status"] != "Not eligible"]
-    hh1, hh2 = st.columns([3, 1.3])
-    hh1.markdown("<div class='sec' style='margin-top:6px'>Your next 12 months</div>", unsafe_allow_html=True)
-    lang = hh2.segmented_control("Language", ["English", "Roman Urdu"], default="English", key="lang",
-                                 label_visibility="collapsed") or "English"
+    hh1, hh2 = st.columns([3, 1.3], vertical_alignment="center")
+    hh1.markdown("<div class='sec sec0'>Your next 12 months</div>", unsafe_allow_html=True)
+    with hh2.container(key="langbar"):
+        lang = st.segmented_control("Language", ["English", "Roman Urdu"], default="English", key="lang",
+                                    label_visibility="collapsed") or "English"
     if not open_rows:
-        st.warning("No open matches yet. Try 'Change my goals' or correct your details in 'Your profile'.")
+        st.warning("No open matches yet. Try 'Change my goals' or correct your details in 'Profile'.")
     else:
         with st.container(key="card_road"):
             if not st.session_state.get("roadmap"):

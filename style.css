@@ -302,17 +302,17 @@ a.tl-link:focus-visible, a.cs:focus-visible { outline: 2px solid var(--accent); 
 
 /* ===== Apple-style matches (19 Dec v3): calm, white cards on grey, one grid for every screen ===== */
 .stTabs [role="tablist"] { background: #E8E8ED; }
-.sm { padding: clamp(28px, 5vw, 56px) 0 8px; }
-.stApp .sm-h { font-size: clamp(30px, 4.6vw, 52px) !important; font-weight: 700 !important; letter-spacing: -0.035em !important;
+.sum { padding: clamp(28px, 5vw, 56px) 0 8px; }
+.stApp .sum-h { font-size: clamp(30px, 4.6vw, 52px) !important; font-weight: 700 !important; letter-spacing: -0.035em !important;
   line-height: 1.08 !important; color: var(--ink) !important; margin: 0 0 10px !important; padding: 0 !important; max-width: 18ch; }
-.sm-p { font-size: clamp(16px, 1.6vw, 19px); color: var(--muted); margin: 0 0 clamp(24px, 4vw, 40px); }
-.sm-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: #fff; border-radius: 20px; }
-.sm-s { padding: clamp(16px, 2.4vw, 26px) clamp(16px, 2.4vw, 28px); }
-.sm-s + .sm-s { border-left: 1px solid var(--line); }
-.sm-s b { display: block; font-size: clamp(28px, 3.4vw, 40px); font-weight: 700; letter-spacing: -0.03em; color: var(--ink);
+.sum-p { font-size: clamp(16px, 1.6vw, 19px); color: var(--muted); margin: 0 0 clamp(24px, 4vw, 40px); }
+.sum-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: #fff; border-radius: 20px; }
+.sum-s { padding: clamp(16px, 2.4vw, 26px) clamp(16px, 2.4vw, 28px); }
+.sum-s + .sum-s { border-left: 1px solid var(--line); }
+.sum-s b { display: block; font-size: clamp(28px, 3.4vw, 40px); font-weight: 700; letter-spacing: -0.03em; color: var(--ink);
   font-variant-numeric: tabular-nums; line-height: 1.1; }
-.sm-s b.g { color: var(--accent); } .sm-s b.a { color: var(--amber); }
-.sm-s span { font-size: 14px; color: var(--muted); }
+.sum-s b.g { color: var(--accent); } .sum-s b.a { color: var(--amber); }
+.sum-s span { font-size: 14px; color: var(--muted); }
 
 .sec { font-size: clamp(22px, 2.4vw, 28px) !important; font-weight: 700; letter-spacing: -0.025em; margin: clamp(36px, 5vw, 56px) 0 16px !important; }
 .cs { border: 0; border-radius: 18px; }
@@ -354,9 +354,9 @@ a.tl-link:focus-visible, a.cs:focus-visible { outline: 2px solid var(--accent); 
 
 /* Phone: wahi design, bas ek column */
 @media (max-width: 640px) {
-  .sm-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .sm-s:nth-child(3) { border-left: 0; }
-  .sm-s:nth-child(n+3) { border-top: 1px solid var(--line); }
+  .sum-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sum-s:nth-child(3) { border-left: 0; }
+  .sum-s:nth-child(n+3) { border-top: 1px solid var(--line); }
   .st-key-topbar [data-testid="stHorizontalBlock"] { flex-wrap: nowrap !important; gap: 8px; }
   .st-key-topbar [data-testid="stColumn"] { min-width: 0 !important; width: auto !important; flex: 1 1 auto !important; }
   .st-key-topbar .me { display: none; }
@@ -364,3 +364,76 @@ a.tl-link:focus-visible, a.cs:focus-visible { outline: 2px solid var(--accent); 
   .stTabs [data-testid="stTab"] { padding: 0 14px; flex: none; }
 }
 @media (prefers-reduced-motion: reduce) { .mc { transition: none; } .mc:hover { transform: none; } }
+.tb { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 38px; }
+
+/* Buttons: disabled primary dikhe button jaisa; Back left, Continue right, har screen pe */
+.stApp [data-testid="stBaseButton-primary"]:disabled { background: #D2D2D7 !important; color: #fff !important; opacity: 1 !important; cursor: not-allowed; }
+.st-key-nav1 .stButton, .st-key-nav2 [data-testid="stColumn"]:last-child .stButton { display: flex; justify-content: flex-end; }
+.st-key-nav1, .st-key-nav2 { margin-top: 8px; }
+.st-key-nav2 [data-testid="stHorizontalBlock"] { flex-wrap: nowrap !important; }
+.st-key-nav2 [data-testid="stColumn"] { min-width: 0 !important; width: auto !important; flex: 1 1 0 !important; }
+.stApp [data-testid="stBaseButton-primary"], .stApp [data-testid="stBaseButton-secondary"] { padding-left: 20px; padding-right: 20px; }
+.st-key-nav1, .st-key-nav2 { width: 100% !important; }
+.st-key-nav1 [data-testid="stElementContainer"],
+.st-key-nav2 [data-testid="stColumn"]:last-child [data-testid="stElementContainer"] { width: 100% !important; }
+.st-key-nav1 .stButton button, .st-key-nav2 .stButton button { width: auto !important; flex: none !important; min-width: 120px; }
+.st-key-chg { width: 100% !important; }
+.st-key-chg [data-testid="stElementContainer"] { width: 100% !important; }
+.st-key-chg .stButton { display: flex; justify-content: flex-end; }
+.stTabs [role="tablist"] { margin-left: 0 !important; margin-right: auto !important; }
+@media (max-width: 640px) { .st-key-chg .stButton { justify-content: flex-start; } }
+.st-key-chg .stButton button { width: auto !important; flex: none !important; }
+.st-key-topbar [data-testid="stColumn"]:last-child [data-testid="stElementContainer"] { width: 100% !important; }
+.st-key-topbar .stButton { display: flex; justify-content: flex-end; }
+.st-key-topbar .stButton button { width: auto !important; flex: none !important; }
+/* Agent card: Apple jaisa safed, button chhota right side */
+.st-key-card_agent { background: #fff !important; border: 0 !important; box-shadow: none !important; border-radius: 20px !important; }
+.st-key-card_agent [data-testid="stColumn"]:last-child [data-testid="stElementContainer"] { width: 100% !important; }
+.st-key-card_agent [data-testid="stColumn"]:last-child .stButton { display: flex; justify-content: flex-end; }
+.blank { border: 0 !important; background: #fff !important; border-radius: 20px !important; }
+@media (max-width: 640px) {
+  .st-key-card_agent [data-testid="stColumn"]:last-child .stButton { justify-content: stretch; }
+  .st-key-card_agent [data-testid="stColumn"]:last-child .stButton button { width: 100% !important; }
+}
+@media (min-width: 641px) { .st-key-card_agent [data-testid="stColumn"]:last-child .stButton button { width: auto !important; flex: none !important; } }
+/* Sab cards ek jaisa: safed, bina border/shadow, 20px gol kone */
+.st-key-card_auth, .st-key-card_onb, .st-key-card_road, .st-key-card_apply, .st-key-card_profile, .st-key-card_cv {
+  border: 0 !important; box-shadow: none !important; border-radius: 20px !important; background: #fff !important; }
+.st-key-card_auth .stTabs [role="tablist"] { margin-left: auto !important; margin-right: auto !important; }
+.stApp .sec.sec0 { margin: 24px 0 8px !important; }
+.st-key-langbar { width: 100% !important; align-items: flex-end !important; }
+@media (max-width: 640px) { .st-key-langbar { align-items: flex-start !important; } }
+@media (max-width: 640px) {
+  .st-key-nav3 [data-testid="stColumn"]:first-child { order: 3; }
+  .st-key-nav3 [data-testid="stColumn"]:first-child button { width: 100% !important; }
+  .stepper { margin-top: 4px !important; }
+  .hero-pill { font-size: 12px; }
+}
+@media (max-width: 640px) {
+  [data-testid="stColumn"]:not(:has([data-testid="stElementContainer"])) { display: none !important; }
+}
+@media (max-width: 640px) {
+  .stTabs [role="tablist"] { overflow: visible; }
+  .stTabs [data-testid="stTab"] { padding: 0 12px; flex: 1 1 auto; }
+  .stTabs [role="tablist"] button[aria-label], .stTabs [data-baseweb="tab-list"] ~ button { display: none; }
+}
+/* Charts ke cards baaki cards jaise */
+.viz { border: 0 !important; box-shadow: none !important; border-radius: 20px !important; }
+.stApp a.tl-link:hover { background: #F5F5F7; }
+/* Phone timeline: naam upar, 12 mahine ki bar neeche, side-scroll nahi */
+@media (max-width: 640px) {
+  .tl-grid { overflow: visible; }
+  .tl-row { grid-template-columns: repeat(12, minmax(0, 1fr)); min-width: 0; }
+  .tl-row .tl-n { grid-column: 1 / -1; white-space: normal; padding: 10px 0 2px; }
+  .tl-head .tl-n { display: none; }
+  .tl-m { font-size: 9.5px; letter-spacing: -0.02em; }
+  .tl-m small { font-size: 8.5px; }
+  .tl-c { height: 22px; }
+  .tl-on { top: 5px; }
+}
+@media (max-width: 640px) { .tl-c .dl { top: 3px; width: 14px; height: 14px; } }
+/* Ek hi font poori app me (Streamlit markdown apna default font lagata tha) */
+.stApp [data-testid="stMarkdownContainer"], .stApp [data-testid="stMarkdownContainer"] *:not(code):not(pre),
+.stApp [data-testid="stWidgetLabel"], .stApp [data-testid="stCaptionContainer"] { font-family: var(--font) !important; }
+.st-key-showno { width: 100% !important; align-items: flex-end !important; }
+@media (max-width: 640px) { .st-key-showno { align-items: flex-start !important; } }

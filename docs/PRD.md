@@ -70,7 +70,7 @@ We found no official figure for how many students miss deadlines, so we do not c
 
 **R8. Accounts and goal-first onboarding.** Sign up or use a demo account. Three steps: why you are here (6 goals), where you are now (stage, next degree, regions), your CV. Results show only the opportunity types, stage and regions the student chose. Goals and profile are saved to the account.
 
-**R9. Scout agent.** An AI agent (LLM with a Google search tool) runs 3 to 5 searches built from the student's goals and CV, keeps only official program pages open to Pakistani citizens with a future window, skips opportunities already in the verified list and ones already found, and never invents a deadline (it writes "Check the official page" instead). Runs when the student presses "Run my agent now", and every morning at 8 AM for students who turn on "Keep watching".
+**R9. Scout agent.** An AI agent (LLM with a Google search tool) runs 3 to 5 searches built from the student's goals and CV, keeps only official program pages open to Pakistani citizens with a future window, skips opportunities already in the verified list and ones already found, and never invents a deadline (it writes "Check the official page" instead). Runs when the student presses "Run my agent now", and every morning at 8 AM for students who turn on "Check for me every morning".
 
 **R10. Application pack, human submits.** For each new find, the agent reads the official page and writes a pack: fit check, documents to prepare, answers drafted from the CV for the page's questions, a dated timeline and a reminder to submit on the official portal. The agent never submits for the student: programs require the applicant's own login, declarations and referees.
 

@@ -180,9 +180,9 @@ def waffle(rows) -> str:
     ready, almost = n["Ready to apply"], n["Almost there"]
     head = (f"{ready} {'opportunity is' if ready == 1 else 'opportunities are'} open to you."
             if ready else "Nothing is fully open yet.")
-    stats = "".join(f"<div class='sm-s'><b{c}>{v}</b><span>{E(t)}</span></div>" for v, t, c in (
+    stats = "".join(f"<div class='sum-s'><b{c}>{v}</b><span>{E(t)}</span></div>" for v, t, c in (
         (ready, "Ready to apply", " class='g'"), (almost, "One fix away", " class='a'"),
         (soon, "Close in 90 days", ""), (len(rows), "Checked for you", "")))
-    return (f"<section class='sm'><h2 class='sm-h'>{E(head)}</h2>"
-            f"<p class='sm-p'>Every result is checked against the official rules and your CV.</p>"
-            f"<div class='sm-row'>{stats}</div></section>")
+    return (f"<section class='sum'><h2 class='sum-h'>{E(head)}</h2>"
+            f"<p class='sum-p'>Every result is checked against the official rules and your CV.</p>"
+            f"<div class='sum-row'>{stats}</div></section>")
