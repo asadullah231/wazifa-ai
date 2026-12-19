@@ -108,7 +108,7 @@ def roadmap(profile, rows, lang):
     picks = [{k: r.get(k) for k in ("name", "type", "country", "usual_window", "next_deadline", "duration")}
              | {"status": r["_eval"]["status"], "gaps": r["_eval"]["gaps"]} for r in rows[:12]]
     sys = ("You are an opportunity advisor for Pakistani students. Plan honestly using only the windows and deadlines given. "
-           "Never invent dates; if a window is vague say 'check the official page'. No em dashes. " + _lang_line(lang))
+           "Never invent dates; if a window is vague say 'check the official page'. No em dashes. If a match has the gap 'Finish your current degree first', the student cannot apply to it in this cycle: never schedule that application in the 12 months, only mention it as a later goal after graduation. Prioritise matches with status 'Ready to apply'. " + _lang_line(lang))
     user = f"""Today is {today}. Student profile: {json.dumps(profile, ensure_ascii=False)}
 Their best matches with application windows: {json.dumps(picks, ensure_ascii=False)}
 
