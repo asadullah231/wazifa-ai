@@ -2,13 +2,13 @@
 
 Pak Angels GenAI & Agentic AI Cohort 12 · Mid Hackathon · 18 to 20 Dec 2026
 Team: [ADD all member names, roles, registered emails]
-Live app: [ADD Streamlit link] · Code: [ADD GitHub link] · Video: [ADD link]
+Live app: https://wazifa-ai-jbe5pwyozuzc46npgzkfby.streamlit.app/ · Code: https://github.com/asadullah231/wazifa-ai · Video: [ADD link]
 
 ---
 
 ## Bottom line
 
-Wazifa AI is a free opportunity advisor for Pakistani students: scholarships, fellowships, leadership programs, research grants, internships, summer schools and competitions. A student uploads a CV. In about two minutes the agent checks it against a verified list of 51 real opportunities, shows which ones they can apply to now, which are one fixable step away (for example "take IELTS"), flags deadlines closing in the next 120 days, builds a 12-month roadmap across their best matches, and writes a week-by-week plan and a first personal statement draft from the student's own story. It replaces the paid consultant for the first, hardest step: knowing where to apply and what is missing.
+Wazifa AI is a free opportunity advisor for Pakistani students: scholarships, fellowships, leadership programs, research grants, internships, summer schools and competitions. A student uploads a CV. In about two minutes the agent checks it against a verified list of 51 real opportunities, shows which ones they can apply to now, which are one fixable step away (for example "take IELTS"), flags deadlines closing in the next 120 days, builds a 12-month roadmap across their best matches, and writes a week-by-week plan and a first personal statement draft from the student's own story. Then an AI agent keeps working for them: it searches the web for new opportunities that fit their goals, reads each official page and drafts a complete application pack, on demand or every morning. The student reviews and submits. It replaces the paid consultant for the first, hardest step: knowing where to apply, what is missing and what to write.
 
 ---
 
@@ -22,13 +22,13 @@ Lahore, 20 Dec 2026. Wazifa AI reads your CV, checks it against the real rules o
 
 **The problem.** Scholarship information is spread over dozens of official websites, each with its own rules for CGPA, English tests, work experience, age and deadlines. Students in smaller cities often have no counsellor at all. Many pay consultants up to Rs 100,000 just to be told which scholarships fit them, and some lose millions to fake agents (sources in section 2). Generic chatbots answer confidently but invent requirements and dates, which is risky when one missed rule means a rejected application.
 
-**The solution.** Wazifa AI keeps a verified list of scholarships, each checked against its official website with a date. The eligibility check is done by rules, not guesses, so every "yes" or "no" comes with a reason. AI is used only where it helps: reading the CV, explaining the plan, and drafting a personal statement that uses only the student's real facts and marks gaps as [ADD ...] instead of inventing them. Advice is available in English or Roman Urdu.
+**The solution.** Wazifa AI keeps a verified list of scholarships, each checked against its official website with a date. The eligibility check is done by rules, not guesses, so every "yes" or "no" comes with a reason. AI is used only where it helps: reading the CV, explaining the plan, and drafting a personal statement that uses only the student's real facts and marks gaps as [ADD ...] instead of inventing them. Advice is available in English or Roman Urdu. After sign-up the student tells Wazifa why they are here (Masters funding, internship, fellowship and so on) and sees only those. An AI agent then keeps searching for new opportunities, reads each official page and prepares the application, so the student only has to review and submit.
 
 **Leader quote.** "Talent in Pakistan is everywhere, guidance is not. A student in Rahim Yar Khan should get the same advice as a student in Lahore, for free."
 
 **Customer quote (illustrative persona, not a real person).** "I thought I needed a consultant. Wazifa showed me 6 scholarships I could apply to, told me IELTS was my only gap, and gave me a plan. My first statement draft took 2 minutes instead of 2 weeks." Ali, chemical engineering graduate.
 
-**Get started.** Open the link, upload your CV or click "Use a sample profile".
+**Get started.** Open the link, create an account (or continue with a demo account), pick your goal and upload your CV or try a sample profile.
 
 ---
 
@@ -66,7 +66,13 @@ We found no official figure for how many students miss deadlines, so we do not c
 
 **R6. Ask a question.** Chat about one scholarship, answered only from its stored facts, otherwise pointing to the official link.
 
-**R7. Safety and trust.** API keys in Streamlit secrets only. Every card links to the official site. Clear note to confirm dates before applying. No CV is stored after the session.
+**R7. Safety and trust.** API keys in Streamlit secrets and n8n credentials only, never in code. Every card links to the official site. Clear note to confirm dates before applying. Passwords are stored only as salted PBKDF2 hashes. The app talks to the agent through webhooks protected by a secret header.
+
+**R8. Accounts and goal-first onboarding.** Sign up or use a demo account. Three steps: why you are here (6 goals), where you are now (stage, next degree, regions), your CV. Results show only the opportunity types, stage and regions the student chose. Goals and profile are saved to the account.
+
+**R9. Scout agent.** An AI agent (LLM with a Google search tool) runs 3 to 5 searches built from the student's goals and CV, keeps only official program pages open to Pakistani citizens with a future window, skips opportunities already in the verified list and ones already found, and never invents a deadline (it writes "Check the official page" instead). Runs when the student presses "Run my agent now", and every morning at 8 AM for students who turn on "Keep watching".
+
+**R10. Application pack, human submits.** For each new find, the agent reads the official page and writes a pack: fit check, documents to prepare, answers drafted from the CV for the page's questions, a dated timeline and a reminder to submit on the official portal. The agent never submits for the student: programs require the applicant's own login, declarations and referees.
 
 ---
 
@@ -79,15 +85,20 @@ We found no official figure for how many students miss deadlines, so we do not c
 | CV reading | pypdf | Simple text extraction |
 | Eligibility | Python rule engine (engine.py) | Deterministic and explainable, no hallucinated "yes" |
 | Data | data/scholarships.json + data/research_A.json (fellowships, grants) + data/research_B.json (internships, competitions), verified against official sites | Easy to update, reviewable on GitHub |
+| Agent orchestration | n8n (self-hosted), 5 workflows: agent core, run, feed, sync, daily watch | Visual, debuggable agent pipeline with schedules and webhooks |
+| Agent LLM | GLM-5.3 Flash via OpenRouter, n8n AI Agent node | Tool calling for web search, low cost |
+| Web search tool | Serper (Google search API) | Real, current search results for the agent |
+| Page reading | Jina Reader (r.jina.ai) | Turns an official page into clean text for the pack writer |
+| Agent storage | n8n Data Tables (students, feed) | Accounts and finds survive app restarts |
 | Code | GitHub | Required submission link |
 
-Architecture: CV → AI extracts profile → rule engine checks every scholarship → gaps → AI writes plan and statement → student downloads.
+Architecture: sign up → goals → CV → AI extracts profile → rule engine checks the verified list → only matches for the student's goals → roadmap, plan and statement. In parallel: app → n8n webhook → scout agent (search tool) → new opportunities → read official page → application pack → feed in the app (on demand or daily at 8 AM).
 
 ---
 
 ## 5. Financial details
 
-**Running cost for the demo: Rs 0.** Streamlit Community Cloud (free), Groq free tier, GitHub (free).
+**Running cost for the demo: close to Rs 0.** Streamlit Community Cloud (free), GitHub (free), n8n on a server we already run. Each agent run uses a few Google searches (Serper) and 4 to 5 calls to a low-cost model; the exact cost per run is to be measured from provider billing.
 
 **Cost at scale (estimate, to verify with current Groq pricing).** One full student session is about 3 LLM calls, roughly 6,000 tokens. Even on paid tiers this is a small fraction of a rupee per student, far below any consultant fee.
 
@@ -101,9 +112,9 @@ Architecture: CV → AI extracts profile → rule engine checks every scholarshi
 
 ## 6. Scope
 
-**In scope (hackathon build):** R1 to R7, 51 verified opportunities (26 scholarships, 10 internships, 4 fellowships, 4 leadership programs, 4 research grants, 2 competitions, 1 summer school), matching by the student's current stage (student, fresh graduate, early or mid-career), a deadline radar, a 12-month roadmap, English and Roman Urdu advice, deployed app, demo video.
+**In scope (hackathon build):** R1 to R10, accounts, the scout and application agent with a daily watch, 51 verified opportunities (26 scholarships, 10 internships, 4 fellowships, 4 leadership programs, 4 research grants, 2 competitions, 1 summer school), matching by the student's current stage (student, fresh graduate, early or mid-career), a deadline radar, a 12-month roadmap, English and Roman Urdu advice, deployed app, demo video.
 
-**Out of scope (later):** submitting applications for the student, Urdu script UI, deadline reminders on WhatsApp, automatic weekly re-check of scholarship websites, university admission matching, saved user accounts.
+**Out of scope (later):** email and WhatsApp alerts (the email step is built but off until a sender mailbox is connected), Urdu script UI, automatic re-check of the 51 verified entries, university admission matching, a production database. **Never in scope:** submitting applications for the student.
 
 **Limiting step:** verifying scholarship data against official sites. It was started first, in parallel with coding.
 
@@ -114,8 +125,8 @@ Architecture: CV → AI extracts profile → rule engine checks every scholarshi
 **External**
 - *Is it free?* Yes, for students.
 - *Is the deadline shown exact?* It shows the usual yearly window from the official site. Always confirm the exact date on the official link.
-- *Will it write my whole application?* No. It drafts a statement from your real facts. You finish and own it.
-- *Is my CV saved?* No, it is used only during your session.
+- *Will it apply for me?* It prepares everything: it finds the opportunity, reads the official page and drafts your answers, documents list and timeline. You review and submit yourself, because programs require your own login, declarations and referees.
+- *Is my CV saved?* If you create an account, your goals and the details read from your CV are saved so the agent can keep working for you. The demo account is not kept.
 - *Which opportunities?* Fully funded international and major Pakistani scholarships, plus fellowships, internships, exchanges and competitions whose official pages confirm Pakistani applicants can apply. Programs we could not confirm (for example Global UGRAD after 2025, Obama Leaders Asia-Pacific) were left out.
 
 **Internal (hard questions)**
@@ -123,6 +134,7 @@ Architecture: CV → AI extracts profile → rule engine checks every scholarshi
 - *What if a scholarship changes its rules?* Each entry has a "verified on" date; the list must be re-checked each cycle. Automating this is a planned feature.
 - *Risk of wrong advice?* The rule engine never guesses; unknown requirements stay empty and are shown as "check website".
 - *Dependency risk?* LLM provider is swappable (Groq or OpenRouter) through one setting.
+- *Can the agent invent an opportunity?* It is told to use only official pages, to skip anything it cannot confirm and never to invent a date; every find links to its official page so the student can check it in one click. Some pages block reading; then the pack says which details to confirm.
 
 ---
 
@@ -130,7 +142,7 @@ Architecture: CV → AI extracts profile → rule engine checks every scholarshi
 
 | Member | Role | Contribution |
 |---|---|---|
-| [ADD] | Lead | Idea, rule engine, deployment |
+| [ADD] | Lead | Idea, rule engine, AI agent (n8n), deployment |
 | [ADD] | Data | Scholarship verification |
 | [ADD] | Design | Slides, UI review |
 | [ADD] | Presenter | Video, demo script |
