@@ -58,3 +58,31 @@ def load_state(email: str) -> dict:
 def save_state(email: str, state: dict):
     with _db() as con:
         con.execute("update users set state=? where email=?", (json.dumps(state, ensure_ascii=False), email))
+
+
+def secret(email: str):
+    """(salt hex, hash hex) for backup in the agent store."""
+    with _db() as con:
+        row = con.execute("select salt, hash from users where email=?", (email,)).fetchone()
+    return (row[0].hex(), row[1].hex()) if row else ("", "")
+
+
+def sign_in_remote(email: str, pw: str, remote: dict):
+    """Local db reset ho gaya ho (Streamlit restart) to agent store wale hash se login + local copy wapas."""
+    email = (email or "").strip().lower()
+    try:
+        salt, h = bytes.fromhex(remote.get("pw_salt") or ""), bytes.fromhex(remote.get("pw_hash") or "")
+    except ValueError:
+        return None, "Email or password is not correct."
+    if not salt or not hmac.compare_digest(_hash(pw or "", salt), h):
+        return None, "Email or password is not correct."
+    state = {}
+    for k in ("goals", "profile"):
+        try:
+            state[k] = json.loads(remote.get(k) or "null")
+        except ValueError:
+            state[k] = None
+    with _db() as con:
+        con.execute("insert or replace into users values (?,?,?,?,?)",
+                    (email, remote.get("name") or "Student", salt, h, json.dumps(state)))
+    return {"email": email, "name": remote.get("name") or "Student"}, None

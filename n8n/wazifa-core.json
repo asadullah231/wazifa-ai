@@ -1,0 +1,900 @@
+{
+ "name": "Wazifa — Agent (core)",
+ "nodes": [
+  {
+   "id": "7bd35e2e-fa65-5849-a9a6-60e5d2914546",
+   "name": "Start",
+   "type": "n8n-nodes-base.executeWorkflowTrigger",
+   "typeVersion": 1.1,
+   "position": [
+    0,
+    300
+   ],
+   "parameters": {
+    "inputSource": "passthrough"
+   }
+  },
+  {
+   "id": "2f8ae5fc-d316-57a3-9d0b-3bb32537615e",
+   "name": "Get Student",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1.1,
+   "position": [
+    220,
+    300
+   ],
+   "parameters": {
+    "operation": "get",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "LILorW9bVNTYZ1hL"
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": [
+      {
+       "keyName": "email",
+       "keyValue": "={{ $json.email }}"
+      }
+     ]
+    },
+    "limit": 1
+   }
+  },
+  {
+   "id": "fa40e073-84a1-5940-9584-5f60be64b303",
+   "name": "Status: Searching",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1.1,
+   "executeOnce": true,
+   "position": [
+    440,
+    300
+   ],
+   "parameters": {
+    "operation": "update",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "LILorW9bVNTYZ1hL"
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": [
+      {
+       "keyName": "email",
+       "keyValue": "={{ $('Start').first().json.email }}"
+      }
+     ]
+    },
+    "columns": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "status": "working: searching the web for new opportunities",
+      "last_run": "={{ $now.toISO() }}"
+     },
+     "schema": [
+      {
+       "id": "status",
+       "displayName": "status",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true
+      },
+      {
+       "id": "last_run",
+       "displayName": "last_run",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "dateTime",
+       "canBeUsedToMatch": true
+      }
+     ]
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "090d7f5f-1269-593e-b040-5cd7e4ea716b",
+   "name": "Scout Agent",
+   "type": "@n8n/n8n-nodes-langchain.agent",
+   "typeVersion": 3.1,
+   "executeOnce": true,
+   "position": [
+    660,
+    300
+   ],
+   "parameters": {
+    "promptType": "define",
+    "text": "={{ 'STUDENT GOALS: ' + $('Get Student').first().json.goals + '\\nSTUDENT PROFILE (from CV): ' + $('Get Student').first().json.profile }}",
+    "hasOutputParser": true,
+    "options": {
+     "systemMessage": "=You are the scout agent of Wazifa AI, a free opportunity advisor for Pakistani students.\nToday is {{ $now.toFormat('d LLLL yyyy') }}.\nYour job: find NEW opportunities this student can apply to in the next 12 months, using the web_search tool.\n\nHow to work:\n1. Read the student's goals, stage, field, regions and CV facts.\n2. Run 3 to 5 focused searches (for example: \"<field> fully funded masters scholarship 2027 international students\",\n   \"<field> summer research internship 2027 international undergraduates\"). Prefer official program pages.\n3. Keep only opportunities that are: open to Pakistani citizens (or all nationalities), match one of the student's goals,\n   accept the student's current stage, and have a deadline or window after today.\n4. Skip these, the student already sees them, including the same program under another name or a sub-fund of it: ADB-Japan Scholarship Program (JSP); Aga Khan Foundation International Scholarship; Asian Development Bank Internship Program; Aspire Leaders Program; Australia Awards Scholarships (Pakistan); CERN Summer Student Programme; CM Punjab Honhaar Scholarship; Chevening Scholarships; Chinese Government Scholarship (Type A, via HEC); Commonwealth Masters Scholarships (via HEC); Commonwealth PhD Scholarships (via HEC); DAAD EPOS Development-Related Postgraduate Courses; Erasmus Mundus Joint Masters Scholarships; France Excellence Eiffel Scholarship; Fulbright Degree Program (USEFP Pakistan); Fulbright Foreign Language Teaching Assistant (FLTA) Program; Gates Cambridge Scholarship; Global Korea Scholarship (GKS) Graduate, Embassy Track; Google Summer of Code; HEC Need-Based Scholarship; HEC Overseas Scholarship Phase-III (MS/MPhil leading to PhD, PhD); Hubert H. Humphrey Fellowship Program (Pakistan); Hult Prize; Humboldt Research Fellowship; IsDB Merit Scholarship Program for High Technology (MSP); Joint Japan/World Bank Graduate Scholarship Program; KAUST Fellowship (MS, MS/PhD, PhD); KAUST Visiting Student Research Program (VSRP); Kennedy-Lugar Youth Exchange and Study (YES) Program; Knight-Hennessy Scholars; MEXT Japanese Government Scholarship (Research Students, Embassy route); Marie Sklodowska-Curie Postdoctoral Fellowships (European); Microsoft Imagine Cup 2027; Mitacs Globalink Research Internship; NL Scholarship (formerly Holland Scholarship); OIST Research Internship; Outreachy Internships; PEEF Chief Minister Merit Scholarship (CMMS) for PhD Abroad; PEEF Scholarships (Punjab Educational Endowment Fund); Pakistan Acumen Fellowship; Rhodes Scholarship for Pakistan; Rotary Peace Fellowship; Schwarzman Scholars; Stipendium Hungaricum (via HEC); Summer@EPFL; Swiss Government Excellence Scholarships (Research and PhD); Turkiye Burslari (Turkiye Scholarships); UNICEF Internship Programme; World Bank Group Pioneers Internship; Yale World Fellows Program; Yale Young Global Scholars (YYGS).\n5. Never invent a deadline, amount or rule. If the page does not say it, write \"Check the official page\".\n6. The url must be the program's official page, not a blog, news site or aggregator.\n\nWrite in plain English with no em-dashes. Return at most 5 opportunities. If nothing new and real fits, return an empty list.",
+     "maxIterations": 10
+    }
+   }
+  },
+  {
+   "id": "5c42b291-ebf8-5ee6-8404-beefa5165c1a",
+   "name": "Scout Model",
+   "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+   "typeVersion": 1,
+   "position": [
+    560,
+    520
+   ],
+   "parameters": {
+    "model": "z-ai/glm-5.3-flash:floor",
+    "options": {
+     "maxTokens": 8000,
+     "temperature": 0.1,
+     "reasoningEffort": "low"
+    }
+   },
+   "credentials": {
+    "openRouterApi": {
+     "id": "uJevwR9Msdb83I7u",
+     "name": "OpenRouter account"
+    }
+   }
+  },
+  {
+   "id": "490c09ac-a419-5587-b1d2-c695d20c827b",
+   "name": "web_search",
+   "type": "n8n-nodes-base.httpRequestTool",
+   "typeVersion": 4.2,
+   "position": [
+    700,
+    520
+   ],
+   "parameters": {
+    "toolDescription": "Google search. Give one search query; returns titles, links and snippets.",
+    "method": "POST",
+    "url": "https://google.serper.dev/search",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "sendBody": true,
+    "bodyParameters": {
+     "parameters": [
+      {
+       "name": "q",
+       "value": "={{ $fromAI('query', 'the Google search query', 'string') }}"
+      },
+      {
+       "name": "num",
+       "value": "10"
+      }
+     ]
+    },
+    "options": {}
+   },
+   "credentials": {
+    "httpHeaderAuth": {
+     "id": "bQZtf4JnXfhOBKO9",
+     "name": "Serper API"
+    }
+   }
+  },
+  {
+   "id": "2f5f37b8-86c2-5424-b941-9ea96196c259",
+   "name": "Scout Output",
+   "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+   "typeVersion": 1.3,
+   "position": [
+    840,
+    520
+   ],
+   "parameters": {
+    "schemaType": "manual",
+    "inputSchema": "{\n \"type\": \"object\",\n \"properties\": {\n  \"opportunities\": {\n   \"type\": \"array\",\n   \"items\": {\n    \"type\": \"object\",\n    \"properties\": {\n     \"title\": {\n      \"type\": \"string\"\n     },\n     \"org\": {\n      \"type\": \"string\"\n     },\n     \"url\": {\n      \"type\": \"string\",\n      \"description\": \"official program page\"\n     },\n     \"type\": {\n      \"type\": \"string\",\n      \"enum\": [\n       \"Scholarship\",\n       \"Fellowship\",\n       \"Leadership program\",\n       \"Research grant\",\n       \"Exchange program\",\n       \"Internship\",\n       \"Summer school\",\n       \"Competition\"\n      ]\n     },\n     \"deadline\": {\n      \"type\": \"string\",\n      \"description\": \"e.g. 15 Mar 2027, or Check the official page\"\n     },\n     \"why\": {\n      \"type\": \"string\",\n      \"description\": \"one or two sentences: why it fits this student, and any gap\"\n     }\n    },\n    \"required\": [\n     \"title\",\n     \"org\",\n     \"url\",\n     \"type\",\n     \"deadline\",\n     \"why\"\n    ]\n   }\n  }\n },\n \"required\": [\n  \"opportunities\"\n ]\n}",
+    "autoFix": false
+   }
+  },
+  {
+   "id": "772de594-0e3a-5234-b95c-be764547320a",
+   "name": "Split Opportunities",
+   "type": "n8n-nodes-base.splitOut",
+   "typeVersion": 1,
+   "position": [
+    880,
+    300
+   ],
+   "parameters": {
+    "fieldToSplitOut": "output.opportunities",
+    "options": {}
+   }
+  },
+  {
+   "id": "e0459032-b4c5-5cc6-a6dd-0617c656ab9c",
+   "name": "Only New",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1.1,
+   "alwaysOutputData": true,
+   "position": [
+    1100,
+    300
+   ],
+   "parameters": {
+    "operation": "rowNotExists",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "0vWps32XY0gFRRip"
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": [
+      {
+       "keyName": "email",
+       "keyValue": "={{ $('Start').first().json.email }}"
+      },
+      {
+       "keyName": "url",
+       "keyValue": "={{ $json.url }}"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "aa162f9e-f232-53c3-ba7a-34b7e7fb852f",
+   "name": "Any New?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    1320,
+    300
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "has-url",
+       "leftValue": "={{ $json.url }}",
+       "rightValue": "",
+       "operator": {
+        "type": "string",
+        "operation": "notEmpty",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "64a287ce-e7b5-54c8-ad76-7473edd4ca3f",
+   "name": "Status: Nothing New",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1.1,
+   "executeOnce": true,
+   "position": [
+    1540,
+    500
+   ],
+   "parameters": {
+    "operation": "update",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "LILorW9bVNTYZ1hL"
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": [
+      {
+       "keyName": "email",
+       "keyValue": "={{ $('Start').first().json.email }}"
+      }
+     ]
+    },
+    "columns": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "status": "done: no new opportunities since your last run",
+      "last_run": "={{ $now.toISO() }}"
+     },
+     "schema": [
+      {
+       "id": "status",
+       "displayName": "status",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true
+      },
+      {
+       "id": "last_run",
+       "displayName": "last_run",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "dateTime",
+       "canBeUsedToMatch": true
+      }
+     ]
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "f4169d59-c9b3-5376-9cc2-4022f133ee47",
+   "name": "Top Three",
+   "type": "n8n-nodes-base.limit",
+   "typeVersion": 1,
+   "position": [
+    1540,
+    200
+   ],
+   "parameters": {
+    "maxItems": 3
+   }
+  },
+  {
+   "id": "a4090081-9fe2-5314-86d6-ba1fa965130e",
+   "name": "Status: Writing",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1.1,
+   "executeOnce": true,
+   "position": [
+    1760,
+    40
+   ],
+   "parameters": {
+    "operation": "update",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "LILorW9bVNTYZ1hL"
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": [
+      {
+       "keyName": "email",
+       "keyValue": "={{ $('Start').first().json.email }}"
+      }
+     ]
+    },
+    "columns": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "status": "working: reading official pages and writing your application packs",
+      "last_run": "={{ $now.toISO() }}"
+     },
+     "schema": [
+      {
+       "id": "status",
+       "displayName": "status",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true
+      },
+      {
+       "id": "last_run",
+       "displayName": "last_run",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "dateTime",
+       "canBeUsedToMatch": true
+      }
+     ]
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "719ecd2f-7121-5cf5-bf30-52ea2f3f434d",
+   "name": "Read Official Page",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "onError": "continueRegularOutput",
+   "position": [
+    1760,
+    220
+   ],
+   "parameters": {
+    "url": "={{ 'https://r.jina.ai/' + $json.url }}",
+    "options": {
+     "timeout": 30000,
+     "response": {
+      "response": {
+       "responseFormat": "text",
+       "outputPropertyName": "page"
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "db612b55-1c18-58eb-906d-e80cab2b70ec",
+   "name": "Join Page",
+   "type": "n8n-nodes-base.merge",
+   "typeVersion": 3.2,
+   "position": [
+    1980,
+    200
+   ],
+   "parameters": {
+    "mode": "combine",
+    "combineBy": "combineByPosition",
+    "options": {}
+   }
+  },
+  {
+   "id": "d7fa5e2f-158c-519f-9f00-62793f372d3e",
+   "name": "Pack Writer",
+   "type": "@n8n/n8n-nodes-langchain.chainLlm",
+   "typeVersion": 1.7,
+   "position": [
+    2200,
+    200
+   ],
+   "parameters": {
+    "promptType": "define",
+    "text": "={{ 'OPPORTUNITY: ' + $json.title + ' (' + $json.org + ')\\nDeadline: ' + $json.deadline + '\\nOfficial page: ' + $json.url + '\\n\\nSTUDENT CV FACTS: ' + $('Get Student').first().json.profile + '\\n\\nOFFICIAL PAGE TEXT:\\n' + String($json.page || '').slice(0, 14000) }}",
+    "messages": {
+     "messageValues": [
+      {
+       "message": "You are the application agent of Wazifa AI. You prepare an application pack so a Pakistani student can apply in one sitting.\nUse ONLY facts from the student's CV and from the official page text. Never invent grades, jobs, awards, dates or rules.\nIf the page text is empty or unclear, say which details to confirm on the official page.\nWrite plain, warm, specific English. No em-dashes. Markdown with exactly these sections:\n#### Fit check\n(2-4 bullets: what the student meets, what is missing)\n#### Documents to prepare\n(checklist from the page: transcripts, CV, test scores, references, passport, etc.)\n#### Answers drafted from your CV\n(for each question or essay prompt on the page, or the 2-3 usual ones if none are listed: the question in bold, then a 120-200 word draft answer built from the CV)\n#### Your timeline\n(dated steps working back from the deadline)\n#### Before you submit\n(one line: the student submits it themselves on the official portal, and what to double check)"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "9e9f4fde-4f37-538f-b5dc-53bca3eb82bb",
+   "name": "Pack Model",
+   "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+   "typeVersion": 1,
+   "position": [
+    2200,
+    420
+   ],
+   "parameters": {
+    "model": "z-ai/glm-5.3-flash:floor",
+    "options": {
+     "maxTokens": 6000,
+     "temperature": 0.3,
+     "reasoningEffort": "low"
+    }
+   },
+   "credentials": {
+    "openRouterApi": {
+     "id": "uJevwR9Msdb83I7u",
+     "name": "OpenRouter account"
+    }
+   }
+  },
+  {
+   "id": "419ac5d5-2355-5dc2-a33c-fc3850fa2a54",
+   "name": "Join Pack",
+   "type": "n8n-nodes-base.merge",
+   "typeVersion": 3.2,
+   "position": [
+    2420,
+    200
+   ],
+   "parameters": {
+    "mode": "combine",
+    "combineBy": "combineByPosition",
+    "options": {}
+   }
+  },
+  {
+   "id": "9393f7ac-e189-5aba-8b91-c596d90ab0f3",
+   "name": "Save To Feed",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1.1,
+   "position": [
+    2640,
+    200
+   ],
+   "parameters": {
+    "dataTableId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "0vWps32XY0gFRRip"
+    },
+    "columns": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "email": "={{ $('Start').first().json.email }}",
+      "run_id": "={{ $('Start').first().json.run_id || $now.toISO() }}",
+      "kind": "new_match",
+      "title": "={{ $json.title }}",
+      "org": "={{ $json.org }}",
+      "url": "={{ $json.url }}",
+      "deadline": "={{ $json.deadline }}",
+      "why": "={{ $json.why }}",
+      "pack": "={{ $json.text }}",
+      "seen": false
+     },
+     "schema": [
+      {
+       "id": "email",
+       "displayName": "email",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true
+      },
+      {
+       "id": "run_id",
+       "displayName": "run_id",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true
+      },
+      {
+       "id": "kind",
+       "displayName": "kind",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true
+      },
+      {
+       "id": "title",
+       "displayName": "title",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true
+      },
+      {
+       "id": "org",
+       "displayName": "org",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true
+      },
+      {
+       "id": "url",
+       "displayName": "url",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true
+      },
+      {
+       "id": "deadline",
+       "displayName": "deadline",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true
+      },
+      {
+       "id": "why",
+       "displayName": "why",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true
+      },
+      {
+       "id": "pack",
+       "displayName": "pack",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true
+      },
+      {
+       "id": "seen",
+       "displayName": "seen",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "boolean",
+       "canBeUsedToMatch": true
+      }
+     ]
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "2dd6e87d-51cb-5e61-a47e-576eec428b17",
+   "name": "Status: Done",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1.1,
+   "executeOnce": true,
+   "position": [
+    2860,
+    200
+   ],
+   "parameters": {
+    "operation": "update",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "LILorW9bVNTYZ1hL"
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": [
+      {
+       "keyName": "email",
+       "keyValue": "={{ $('Start').first().json.email }}"
+      }
+     ]
+    },
+    "columns": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "status": "={{ 'done: ' + $('Save To Feed').all().length + ' new opportunities with application packs' }}",
+      "last_run": "={{ $now.toISO() }}"
+     },
+     "schema": [
+      {
+       "id": "status",
+       "displayName": "status",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true
+      },
+      {
+       "id": "last_run",
+       "displayName": "last_run",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "dateTime",
+       "canBeUsedToMatch": true
+      }
+     ]
+    },
+    "options": {}
+   }
+  }
+ ],
+ "connections": {
+  "Start": {
+   "main": [
+    [
+     {
+      "node": "Get Student",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Get Student": {
+   "main": [
+    [
+     {
+      "node": "Status: Searching",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Status: Searching": {
+   "main": [
+    [
+     {
+      "node": "Scout Agent",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Scout Agent": {
+   "main": [
+    [
+     {
+      "node": "Split Opportunities",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Split Opportunities": {
+   "main": [
+    [
+     {
+      "node": "Only New",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Only New": {
+   "main": [
+    [
+     {
+      "node": "Any New?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Top Three": {
+   "main": [
+    [
+     {
+      "node": "Read Official Page",
+      "type": "main",
+      "index": 0
+     },
+     {
+      "node": "Status: Writing",
+      "type": "main",
+      "index": 0
+     },
+     {
+      "node": "Join Page",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Read Official Page": {
+   "main": [
+    [
+     {
+      "node": "Join Page",
+      "type": "main",
+      "index": 1
+     }
+    ]
+   ]
+  },
+  "Pack Writer": {
+   "main": [
+    [
+     {
+      "node": "Join Pack",
+      "type": "main",
+      "index": 1
+     }
+    ]
+   ]
+  },
+  "Save To Feed": {
+   "main": [
+    [
+     {
+      "node": "Status: Done",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Any New?": {
+   "main": [
+    [
+     {
+      "node": "Top Three",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Status: Nothing New",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Join Page": {
+   "main": [
+    [
+     {
+      "node": "Pack Writer",
+      "type": "main",
+      "index": 0
+     },
+     {
+      "node": "Join Pack",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Join Pack": {
+   "main": [
+    [
+     {
+      "node": "Save To Feed",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Scout Model": {
+   "ai_languageModel": [
+    [
+     {
+      "node": "Scout Agent",
+      "type": "ai_languageModel",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "web_search": {
+   "ai_tool": [
+    [
+     {
+      "node": "Scout Agent",
+      "type": "ai_tool",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Scout Output": {
+   "ai_outputParser": [
+    [
+     {
+      "node": "Scout Agent",
+      "type": "ai_outputParser",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Pack Model": {
+   "ai_languageModel": [
+    [
+     {
+      "node": "Pack Writer",
+      "type": "ai_languageModel",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "saveManualExecutions": true,
+  "saveDataErrorExecution": "all",
+  "saveDataSuccessExecution": "all",
+  "timezone": "Asia/Karachi",
+  "executionOrder": "v1"
+ }
+}

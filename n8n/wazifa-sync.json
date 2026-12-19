@@ -1,0 +1,182 @@
+{
+ "name": "Wazifa — Sync (webhook)",
+ "nodes": [
+  {
+   "id": "9e37a32c-9113-5ebe-980b-3c6ee4898432",
+   "name": "Sync Request",
+   "webhookId": "0d19a012-d148-56f8-a9ab-25e0c8647677",
+   "type": "n8n-nodes-base.webhook",
+   "typeVersion": 2.1,
+   "position": [
+    0,
+    300
+   ],
+   "parameters": {
+    "httpMethod": "POST",
+    "path": "wazifa-sync",
+    "authentication": "headerAuth",
+    "responseMode": "responseNode",
+    "options": {}
+   },
+   "credentials": {
+    "httpHeaderAuth": {
+     "id": "rSXmLIRcizxWTQ2Q",
+     "name": "Wazifa app key (header)"
+    }
+   }
+  },
+  {
+   "id": "25c1e526-6350-57c1-844e-83436c3b23b6",
+   "name": "Save Student",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1.1,
+   "position": [
+    220,
+    300
+   ],
+   "parameters": {
+    "operation": "upsert",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "LILorW9bVNTYZ1hL"
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": [
+      {
+       "keyName": "email",
+       "keyValue": "={{ String($json.body.email || '').toLowerCase().trim() }}"
+      }
+     ]
+    },
+    "columns": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "email": "={{ String($json.body.email || '').toLowerCase().trim() }}",
+      "agent_on": "={{ $json.body.agent_on === true }}",
+      "name": "={{ $json.body.name || '' }}",
+      "goals": "={{ $json.body.goals || '' }}",
+      "profile": "={{ $json.body.profile || '' }}",
+      "pw_salt": "={{ $json.body.pw_salt || '' }}",
+      "pw_hash": "={{ $json.body.pw_hash || '' }}"
+     },
+     "schema": [
+      {
+       "id": "email",
+       "displayName": "email",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true
+      },
+      {
+       "id": "agent_on",
+       "displayName": "agent_on",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "boolean",
+       "canBeUsedToMatch": true
+      },
+      {
+       "id": "name",
+       "displayName": "name",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true
+      },
+      {
+       "id": "goals",
+       "displayName": "goals",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true
+      },
+      {
+       "id": "profile",
+       "displayName": "profile",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true
+      },
+      {
+       "id": "pw_salt",
+       "displayName": "pw_salt",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true
+      },
+      {
+       "id": "pw_hash",
+       "displayName": "pw_hash",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true
+      }
+     ]
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "f7e0fe9a-8c91-5112-ae5f-0c12b25b3cc7",
+   "name": "Reply Saved",
+   "type": "n8n-nodes-base.respondToWebhook",
+   "typeVersion": 1.4,
+   "position": [
+    440,
+    300
+   ],
+   "parameters": {
+    "respondWith": "json",
+    "responseBody": "={{ JSON.stringify({ ok: true }) }}",
+    "options": {
+     "responseCode": 200
+    }
+   }
+  }
+ ],
+ "connections": {
+  "Sync Request": {
+   "main": [
+    [
+     {
+      "node": "Save Student",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Save Student": {
+   "main": [
+    [
+     {
+      "node": "Reply Saved",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "saveManualExecutions": true,
+  "saveDataErrorExecution": "all",
+  "saveDataSuccessExecution": "all",
+  "timezone": "Asia/Karachi",
+  "executionOrder": "v1"
+ }
+}

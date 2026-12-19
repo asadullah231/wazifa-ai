@@ -1,0 +1,173 @@
+{
+ "name": "Wazifa — Feed (webhook)",
+ "nodes": [
+  {
+   "id": "02a93820-cf30-5cfc-80e1-97a75aee9168",
+   "name": "Feed Request",
+   "webhookId": "4e2266c0-32ec-575e-a9b5-91c04be50cff",
+   "type": "n8n-nodes-base.webhook",
+   "typeVersion": 2.1,
+   "position": [
+    0,
+    300
+   ],
+   "parameters": {
+    "httpMethod": "POST",
+    "path": "wazifa-feed",
+    "authentication": "headerAuth",
+    "responseMode": "responseNode",
+    "options": {}
+   },
+   "credentials": {
+    "httpHeaderAuth": {
+     "id": "rSXmLIRcizxWTQ2Q",
+     "name": "Wazifa app key (header)"
+    }
+   }
+  },
+  {
+   "id": "2f8ae5fc-d316-57a3-9d0b-3bb32537615e",
+   "name": "Get Student",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1.1,
+   "alwaysOutputData": true,
+   "position": [
+    220,
+    300
+   ],
+   "parameters": {
+    "operation": "get",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "LILorW9bVNTYZ1hL"
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": [
+      {
+       "keyName": "email",
+       "keyValue": "={{ String($json.body.email || '').toLowerCase().trim() }}"
+      }
+     ]
+    },
+    "limit": 1
+   }
+  },
+  {
+   "id": "d661558e-ea2b-5f15-9ffa-46cc4011b5a1",
+   "name": "Get Feed",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1.1,
+   "executeOnce": true,
+   "alwaysOutputData": true,
+   "position": [
+    440,
+    300
+   ],
+   "parameters": {
+    "operation": "get",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "0vWps32XY0gFRRip"
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": [
+      {
+       "keyName": "email",
+       "keyValue": "={{ String($('Feed Request').first().json.body.email || '').toLowerCase().trim() }}"
+      }
+     ]
+    },
+    "returnAll": true
+   }
+  },
+  {
+   "id": "d49b89ad-d1ea-5a99-9ed2-ad419e05d136",
+   "name": "Collect Feed",
+   "type": "n8n-nodes-base.aggregate",
+   "typeVersion": 1,
+   "position": [
+    660,
+    300
+   ],
+   "parameters": {
+    "aggregate": "aggregateAllItemData",
+    "destinationFieldName": "feed",
+    "options": {}
+   }
+  },
+  {
+   "id": "434746d4-70f3-50ce-a110-7401f391da5b",
+   "name": "Reply Feed",
+   "type": "n8n-nodes-base.respondToWebhook",
+   "typeVersion": 1.4,
+   "position": [
+    880,
+    300
+   ],
+   "parameters": {
+    "respondWith": "json",
+    "responseBody": "={{ JSON.stringify({ ok: true, student: $('Get Student').first().json, feed: $json.feed.filter(f => f.url) }) }}",
+    "options": {
+     "responseCode": 200
+    }
+   }
+  }
+ ],
+ "connections": {
+  "Feed Request": {
+   "main": [
+    [
+     {
+      "node": "Get Student",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Get Student": {
+   "main": [
+    [
+     {
+      "node": "Get Feed",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Get Feed": {
+   "main": [
+    [
+     {
+      "node": "Collect Feed",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Collect Feed": {
+   "main": [
+    [
+     {
+      "node": "Reply Feed",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "saveManualExecutions": true,
+  "saveDataErrorExecution": "all",
+  "saveDataSuccessExecution": "all",
+  "timezone": "Asia/Karachi",
+  "executionOrder": "v1"
+ }
+}

@@ -12,6 +12,7 @@ from pathlib import Path
 import streamlit as st
 from pypdf import PdfReader
 
+import agent
 import auth
 import engine
 import llm
@@ -143,8 +144,13 @@ for k, v in {"user": None, "goals": None, "profile": None, "step": 1}.items():
 
 def persist():
     u = st.session_state.user
-    if u and not u.get("demo"):
-        auth.save_state(u["email"], {"goals": st.session_state.goals, "profile": st.session_state.profile})
+    if not u:
+        return
+    g, p = st.session_state.goals or {}, st.session_state.profile
+    if not u.get("demo"):
+        auth.save_state(u["email"], {"goals": g, "profile": p})
+    salt, h = ("", "") if u.get("demo") else auth.secret(u["email"])
+    agent.sync(u["email"], u["name"], g, p, g.get("agent_on", False), salt, h)  # agent ka store (n8n)
 
 
 def sign_out():
@@ -221,6 +227,10 @@ if not st.session_state.user:
                     pw = st.text_input("Password", type="password", autocomplete="current-password")
                     if st.form_submit_button("Sign in", type="primary", use_container_width=True):
                         user, err = auth.sign_in(em, pw)
+                        if err and agent.connected():  # Streamlit restart ke baad local db khali ho sakta hai
+                            remote, _ = agent.feed((em or "").strip().lower())
+                            if remote:
+                                user, err = auth.sign_in_remote(em, pw, remote)
                         if err:
                             st.error(err)
                         else:
@@ -238,9 +248,10 @@ if not st.session_state.user:
                             st.error(err)
                         else:
                             st.session_state.update(user=user)
+                            persist()
                             st.rerun()
         if st.button("Just looking? Continue with a demo account", use_container_width=True):
-            st.session_state.user = {"email": "demo", "name": "Demo student", "demo": True}
+            st.session_state.user = {"email": "demo@wazifa.app", "name": "Demo student", "demo": True}
             st.rerun()
         st.caption("Your CV and answers are only used to find your matches.")
     st.stop()
@@ -345,7 +356,7 @@ if h2.button("Change my goals", use_container_width=True):
     st.session_state.step = 1
     st.rerun()
 
-tab1, tab2, tab3 = st.tabs(["Your matches", "Roadmap", "Your profile"])
+tab1, tab_ag, tab2, tab3 = st.tabs(["Your matches", "Your agent", "Roadmap", "Your profile"])
 
 with tab1:
     if not rows:
@@ -370,6 +381,82 @@ with tab1:
         cols = st.columns(2, gap="medium")
         for i, r in enumerate(shown):
             cols[i % 2].markdown(card(r), unsafe_allow_html=True)
+
+STEPS = [("searching", "Searching the web for new opportunities that fit your goals"),
+         ("reading", "Reading each official page and drafting your application packs")]
+
+
+def agent_feed_html(f):
+    f = {k: (v.replace(" — ", ", ").replace("—", ", ") if isinstance(v, str) else v) for k, v in f.items()}
+    return (f"<article class='oc oc-ready'><div class='oc-top'><span class='type'>Found by your agent</span>"
+            f"<span class='st st-ready'><i></i>Pack ready</span></div>"
+            f"<h3 class='oc-name'>{E(f.get('title', ''))}</h3><div class='oc-sub'>{E(f.get('org', ''))}</div>"
+            f"<div class='oc-when'><span>When</span>{E(f.get('deadline') or 'Check the official page')}</div>"
+            f"<div class='lead fix' style='background:var(--accent-soft);color:var(--accent-ink)'>{E(f.get('why', ''))}</div>"
+            f"<a class='oc-link' href='{E(f.get('url', '#'))}' target='_blank' rel='noopener'>Official website &rarr;</a></article>")
+
+
+with tab_ag:
+    me = st.session_state.user["email"]
+    if not agent.connected():
+        st.markdown("<div class='blank'><b>The agent is not connected on this server</b>"
+                    "<p>Add WAZIFA_AGENT_URL and WAZIFA_AGENT_KEY to the app secrets.</p></div>", unsafe_allow_html=True)
+    else:
+        with st.container(key="card_agent"):
+            st.markdown("<div class='ag-h'><span class='ag-dot'></span>Your AI agent</div>"
+                        "<div class='card-sub'>Upload your CV once and leave the rest to it. It searches the web for new "
+                        "opportunities that fit your goals, reads each official page and drafts your application. "
+                        "You review and submit.</div>"
+                        "<div class='ag-flow'><span>1 · Search the web</span><span>2 · Check the rules</span>"
+                        "<span>3 · Draft your application</span><span>4 · You submit</span></div>", unsafe_allow_html=True)
+            a1, a2 = st.columns([3, 2], vertical_alignment="center")
+            on = a1.toggle("Keep watching for me (every morning, 8 AM)", value=bool(g.get("agent_on")))
+            if on != bool(g.get("agent_on")):
+                g["agent_on"] = on
+                persist()
+                st.toast("Your agent will check every morning." if on else "Daily checks turned off.")
+            go = a2.button("Run my agent now", type="primary", use_container_width=True)
+        if go:
+            persist()  # agent ko latest goals + CV mile
+            if not agent.run(me):
+                st.error("Could not start the agent. Try again in a minute.")
+            else:
+                with st.status("Your agent is working...", expanded=True) as box:
+                    shown, last = set(), ""
+                    for _ in range(45):
+                        time.sleep(4)
+                        stu, _f = agent.feed(me)
+                        last = (stu or {}).get("status") or ""
+                        for key, label in STEPS:
+                            if key in last and key not in shown:
+                                shown.add(key)
+                                box.write(label)
+                        if last.startswith("done"):
+                            break
+                    if last.startswith("done"):
+                        box.update(label=last.replace("done: ", "Done: ").capitalize(), state="complete")
+                    else:
+                        box.update(label="Still working. Check back in a minute.", state="running")
+        stu, items = agent.feed(me)
+        if stu and stu.get("last_run"):
+            try:  # n8n UTC deta hai, Pakistan time me dikhao
+                from datetime import datetime, timedelta, timezone
+                when = datetime.fromisoformat(str(stu["last_run"]).replace("Z", "+00:00")).astimezone(
+                    timezone(timedelta(hours=5))).strftime("%d %b, %I:%M %p")
+            except ValueError:
+                when = str(stu["last_run"])[:16]
+            st.caption(f"Last run {when} PKT · {(stu.get('status') or '').split(': ', 1)[-1]}")
+        if not items:
+            st.markdown("<div class='blank'><b>Nothing found yet</b><p>Press 'Run my agent now'. It takes about a minute.</p></div>",
+                        unsafe_allow_html=True)
+        else:
+            st.markdown(f"<div class='sec'>{len(items)} found for you, each with an application pack</div>", unsafe_allow_html=True)
+            for i, f in enumerate(items):
+                st.markdown(agent_feed_html(f), unsafe_allow_html=True)
+                with st.expander("Open the application pack"):
+                    st.markdown((f.get("pack") or "").replace(" — ", ", ").replace("—", ", "))
+                    st.download_button("Download pack", f.get("pack") or "", key=f"dl{i}",
+                                       file_name=f"wazifa-pack-{i + 1}.md")
 
 with tab2:
     open_rows = [r for r in rows if r["_eval"]["status"] != "Not eligible"]

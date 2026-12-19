@@ -30,18 +30,22 @@ def get_client():
     return None, None, None
 
 
-def chat(messages, temperature=0.3, max_tokens=1500):
+def chat(messages, temperature=0.3, max_tokens=1500, json_mode=False):
     client, model, _ = get_client()
     if not client:
         raise RuntimeError("No API key. Add GROQ_API_KEY in Streamlit secrets.")
+    extra = {"response_format": {"type": "json_object"}} if json_mode else {}
     r = client.chat.completions.create(model=model, messages=messages,
-                                       temperature=temperature, max_tokens=max_tokens)
+                                       temperature=temperature, max_tokens=max_tokens, **extra)
     return r.choices[0].message.content.strip()
 
 
 def _json_from(text):
+    text = re.sub(r"^```(?:json)?|```$", "", text.strip(), flags=re.M)
     m = re.search(r"\{.*\}", text, re.S)
-    return json.loads(m.group() if m else text)
+    raw = m.group() if m else text
+    raw = re.sub(r",\s*([}\]])", r"\1", raw)  # trailing comma wala LLM JSON
+    return json.loads(raw)
 
 
 PROFILE_SYS = """You read a student's CV or self description and return ONLY a JSON object with these keys:
@@ -56,9 +60,16 @@ Use only facts in the text. Never invent. Unknown = null."""
 
 
 def extract_profile(text):
-    out = chat([{"role": "system", "content": PROFILE_SYS},
-                {"role": "user", "content": text[:12000]}], temperature=0)
-    return _json_from(out)
+    msgs = [{"role": "system", "content": PROFILE_SYS}, {"role": "user", "content": text[:12000]}]
+    for attempt in range(3):  # kabhi kabhi model toota JSON deta hai: dobara poochho
+        try:
+            return _json_from(chat(msgs, temperature=0, json_mode=attempt < 2))
+        except (ValueError, json.JSONDecodeError):
+            if attempt == 2:
+                raise RuntimeError("The AI returned an unreadable answer. Press the button again.")
+        except Exception:
+            if attempt == 2:
+                raise
 
 
 def _lang_line(lang):

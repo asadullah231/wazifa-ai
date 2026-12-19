@@ -1,0 +1,149 @@
+{
+ "name": "Wazifa — Daily Watch",
+ "nodes": [
+  {
+   "id": "82b19957-032a-5e52-823c-21f221d31570",
+   "name": "Every Morning",
+   "type": "n8n-nodes-base.scheduleTrigger",
+   "typeVersion": 1.2,
+   "position": [
+    0,
+    300
+   ],
+   "parameters": {
+    "rule": {
+     "interval": [
+      {
+       "triggerAtHour": 8
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "3c5d657d-218c-5d02-89f7-0511a5fdbc23",
+   "name": "Watching Students",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1.1,
+   "position": [
+    220,
+    300
+   ],
+   "parameters": {
+    "operation": "get",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "LILorW9bVNTYZ1hL"
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": [
+      {
+       "keyName": "agent_on",
+       "keyValue": "={{ true }}"
+      }
+     ]
+    },
+    "returnAll": true
+   }
+  },
+  {
+   "id": "d6d52cf4-a0a5-5a9f-bf5c-47eef4d078f8",
+   "name": "Run Info",
+   "type": "n8n-nodes-base.set",
+   "typeVersion": 3.4,
+   "position": [
+    440,
+    300
+   ],
+   "parameters": {
+    "assignments": {
+     "assignments": [
+      {
+       "id": "e",
+       "name": "email",
+       "value": "={{ $json.email }}",
+       "type": "string"
+      },
+      {
+       "id": "r",
+       "name": "run_id",
+       "value": "={{ 'daily-' + $now.toFormat('yyyy-LL-dd') }}",
+       "type": "string"
+      }
+     ]
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "3d5ee7d2-c3b0-592a-8273-ebc3fc379673",
+   "name": "Run Agent",
+   "type": "n8n-nodes-base.executeWorkflow",
+   "typeVersion": 1.2,
+   "onError": "continueRegularOutput",
+   "position": [
+    660,
+    300
+   ],
+   "parameters": {
+    "workflowId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "gBD8pgvpuZMiXlBU"
+    },
+    "workflowInputs": {
+     "mappingMode": "defineBelow",
+     "value": {}
+    },
+    "mode": "each",
+    "options": {
+     "waitForSubWorkflow": true
+    }
+   }
+  }
+ ],
+ "connections": {
+  "Every Morning": {
+   "main": [
+    [
+     {
+      "node": "Watching Students",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Watching Students": {
+   "main": [
+    [
+     {
+      "node": "Run Info",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Run Info": {
+   "main": [
+    [
+     {
+      "node": "Run Agent",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "saveManualExecutions": true,
+  "saveDataErrorExecution": "all",
+  "saveDataSuccessExecution": "all",
+  "timezone": "Asia/Karachi",
+  "executionOrder": "v1"
+ }
+}

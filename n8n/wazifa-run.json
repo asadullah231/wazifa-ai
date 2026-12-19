@@ -1,0 +1,202 @@
+{
+ "name": "Wazifa — Run (webhook)",
+ "nodes": [
+  {
+   "id": "d252b4d9-be71-5f50-8433-7efc67677ceb",
+   "name": "Run Request",
+   "webhookId": "553af64b-bf9b-5bef-a9fb-9ba5014a61ce",
+   "type": "n8n-nodes-base.webhook",
+   "typeVersion": 2.1,
+   "position": [
+    0,
+    300
+   ],
+   "parameters": {
+    "httpMethod": "POST",
+    "path": "wazifa-run",
+    "authentication": "headerAuth",
+    "responseMode": "responseNode",
+    "options": {}
+   },
+   "credentials": {
+    "httpHeaderAuth": {
+     "id": "rSXmLIRcizxWTQ2Q",
+     "name": "Wazifa app key (header)"
+    }
+   }
+  },
+  {
+   "id": "d6d52cf4-a0a5-5a9f-bf5c-47eef4d078f8",
+   "name": "Run Info",
+   "type": "n8n-nodes-base.set",
+   "typeVersion": 3.4,
+   "position": [
+    220,
+    300
+   ],
+   "parameters": {
+    "assignments": {
+     "assignments": [
+      {
+       "id": "e",
+       "name": "email",
+       "value": "={{ String($json.body.email || '').toLowerCase().trim() }}",
+       "type": "string"
+      },
+      {
+       "id": "r",
+       "name": "run_id",
+       "value": "={{ $now.toISO() }}",
+       "type": "string"
+      }
+     ]
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "4087dc00-12b6-5c46-8f95-c03966d4a09c",
+   "name": "Status: Started",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1.1,
+   "executeOnce": true,
+   "position": [
+    440,
+    300
+   ],
+   "parameters": {
+    "operation": "update",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "LILorW9bVNTYZ1hL"
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": [
+      {
+       "keyName": "email",
+       "keyValue": "={{ $json.email }}"
+      }
+     ]
+    },
+    "columns": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "status": "working: agent started",
+      "last_run": "={{ $now.toISO() }}"
+     },
+     "schema": [
+      {
+       "id": "status",
+       "displayName": "status",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true
+      },
+      {
+       "id": "last_run",
+       "displayName": "last_run",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "dateTime",
+       "canBeUsedToMatch": true
+      }
+     ]
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "06625403-51d9-505e-87ff-0b62bc468e6d",
+   "name": "Start Agent",
+   "type": "n8n-nodes-base.executeWorkflow",
+   "typeVersion": 1.2,
+   "position": [
+    660,
+    300
+   ],
+   "parameters": {
+    "workflowId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "gBD8pgvpuZMiXlBU"
+    },
+    "workflowInputs": {
+     "mappingMode": "defineBelow",
+     "value": {}
+    },
+    "options": {
+     "waitForSubWorkflow": false
+    }
+   }
+  },
+  {
+   "id": "382d3a3c-1487-5279-8d89-9447f885fac5",
+   "name": "Reply Started",
+   "type": "n8n-nodes-base.respondToWebhook",
+   "typeVersion": 1.4,
+   "position": [
+    880,
+    300
+   ],
+   "parameters": {
+    "respondWith": "json",
+    "responseBody": "={{ JSON.stringify({ ok: true, run_id: $('Run Info').first().json.run_id }) }}",
+    "options": {
+     "responseCode": 200
+    }
+   }
+  }
+ ],
+ "connections": {
+  "Run Request": {
+   "main": [
+    [
+     {
+      "node": "Run Info",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Run Info": {
+   "main": [
+    [
+     {
+      "node": "Status: Started",
+      "type": "main",
+      "index": 0
+     },
+     {
+      "node": "Start Agent",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Start Agent": {
+   "main": [
+    [
+     {
+      "node": "Reply Started",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "saveManualExecutions": true,
+  "saveDataErrorExecution": "all",
+  "saveDataSuccessExecution": "all",
+  "timezone": "Asia/Karachi",
+  "executionOrder": "v1"
+ }
+}
