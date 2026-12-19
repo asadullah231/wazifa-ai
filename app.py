@@ -5,6 +5,7 @@ Design: modern SaaS. Streamlit ka sidebar/header chhupa ke apna navbar, cards gr
 import html
 import io
 import time
+import uuid
 from collections import Counter
 from datetime import date
 from pathlib import Path
@@ -251,7 +252,7 @@ if not st.session_state.user:
                             persist()
                             st.rerun()
         if st.button("Just looking? Continue with a demo account", use_container_width=True):
-            st.session_state.user = {"email": "demo@wazifa.app", "name": "Demo student", "demo": True}
+            st.session_state.user = {"email": f"demo-{uuid.uuid4().hex[:8]}@wazifa.app", "name": "Demo student", "demo": True}  # har judge ka apna feed
             st.rerun()
         st.caption("Your CV and answers are only used to find your matches.")
     st.stop()
