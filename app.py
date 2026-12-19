@@ -563,7 +563,7 @@ with tab2:
                 st.write(llm.ask(q, p, s, lang))
 
 with tab3:
-    left, right = st.columns([5, 7], gap="large")
+    left, right = st.columns([7, 5], gap="large")
     with left:
         with st.container(key="card_profile"):
             page = st.container()
@@ -584,12 +584,12 @@ with tab3:
                       ("CGPA", p.get("cgpa") or "-"), ("English test", p.get("english_test") or "None yet"),
                       ("Experience", f"{yrs:g} year" + ("" if yrs == 1 else "s")), ("Stage", engine.stage_of(p) or "-")]
             kv = "".join(f"<div class='kv'><span>{k}</span><b>{E(str(v))}</b></div>" for k, v in fields)
-            chips = "".join(f"<span class='tag'>{E(a)}</span>" for a in (p.get("achievements") or [])[:5])
+            chips = "".join(f"<li>{E(a[:1].upper() + a[1:])}</li>" for a in (p.get("achievements") or [])[:5] if a)
             page.markdown(
                 f"<div class='who'><div class='avatar'>{E(name[:1].upper())}</div><div><div class='card-h' style='margin:0'>{E(name)}</div>"
                 f"<div class='card-sub' style='margin:0'>Age {E(str(p.get('age') or '-'))}</div></div></div>"
                 f"<div class='kvs'>{kv}</div>"
-                + (f"<div class='lbl'>Strengths we found</div><div class='tags'>{chips}</div>" if chips else ""),
+                + (f"<div class='lbl'>Strengths we found</div><ul class='strengths'>{chips}</ul>" if chips else ""),
                 unsafe_allow_html=True)
     with right:
         with st.container(key="card_cv"):
