@@ -1,0 +1,128 @@
+# Wazifa AI: Product Requirements Document
+
+Pak Angels GenAI & Agentic AI Cohort 12 · Mid Hackathon · 18 to 20 Dec 2026
+Team: [ADD all member names, roles, registered emails]
+Live app: [ADD Streamlit link] · Code: [ADD GitHub link] · Video: [ADD link]
+
+---
+
+## Bottom line
+
+Wazifa AI is a free scholarship advisor for Pakistani students. A student uploads a CV. In about two minutes the agent checks it against a verified list of real scholarships, shows which ones they can apply to now, which are one fixable step away (for example "take IELTS"), and then writes a week-by-week plan and a first personal statement draft from the student's own story. It replaces the paid consultant for the first, hardest step: knowing where to apply and what is missing.
+
+---
+
+## 1. Press release (written first, customer view)
+
+**Wazifa AI: every Pakistani student now has a free scholarship advisor**
+
+*For final-year and fresh graduates in Pakistan who want a fully funded degree abroad but do not know where to start.*
+
+Lahore, 20 Dec 2026. Wazifa AI reads your CV, checks it against the real rules of fully funded scholarships, and tells you in plain words where you can apply, what you are missing, and what to do each week until the deadline.
+
+**The problem.** Scholarship information is spread over dozens of official websites, each with its own rules for CGPA, English tests, work experience, age and deadlines. Students from smaller cities hear about deadlines after they pass. Many pay consultants large fees just to be told which scholarships fit them [fact and source: see section 2]. Generic chatbots answer confidently but invent requirements and dates, which is risky when one missed rule means a rejected application.
+
+**The solution.** Wazifa AI keeps a verified list of scholarships, each checked against its official website with a date. The eligibility check is done by rules, not guesses, so every "yes" or "no" comes with a reason. AI is used only where it helps: reading the CV, explaining the plan, and drafting a personal statement that uses only the student's real facts and marks gaps as [ADD ...] instead of inventing them. Advice is available in English or Roman Urdu.
+
+**Leader quote.** "Talent in Pakistan is everywhere, guidance is not. A student in Rahim Yar Khan should get the same advice as a student in Lahore, for free."
+
+**Customer quote (illustrative persona, not a real person).** "I thought I needed a consultant. Wazifa showed me 6 scholarships I could apply to, told me IELTS was my only gap, and gave me a plan. My first statement draft took 2 minutes instead of 2 weeks." Ali, chemical engineering graduate.
+
+**Get started.** Open the link, upload your CV or click "Use a sample profile".
+
+---
+
+## 2. Problem
+
+| Who | Pain | Today's workaround | Why it fails |
+|---|---|---|---|
+| Final-year and fresh graduates, especially outside big cities | Do not know which scholarships fit their profile | Facebook groups, seniors, consultants | Scattered, outdated, or paid |
+| Students who do apply | Miss one rule (IELTS, work experience, age) and get rejected | Read each website manually | Takes days per scholarship |
+| Students writing statements | Blank page, copy templates | ChatGPT | Invents facts, sounds generic |
+
+Supporting facts (sourced): [ADD from data/problem_facts.md: consultant fee range in PKR, number of Pakistani students abroad, guidance gap statistic, with links]
+
+---
+
+## 3. Requirements (what the app must do)
+
+**R1. Profile from CV.** Accept a PDF CV or free text. Extract degree, field, CGPA (CGPA or %), English test, work experience, age, achievements. Student can correct every field.
+
+**R2. Verified scholarship data.** Each scholarship stores level, funding, coverage, fields, minimum CGPA, English test, work experience, age limit, documents, usual window, official link and the date it was checked. No field is filled without an official source; unknown stays empty.
+
+**R3. Explainable eligibility check (agent core).** Rule engine labels each scholarship as Ready to apply, Almost there (fixable gaps) or Not eligible, with a score and the exact reasons. Same input always gives the same result.
+
+**R4. Gap fixing plan.** For a chosen scholarship, AI writes a verdict, steps to close each gap, a week-by-week plan to the usual window, a document checklist with tips, and one honest risk. English or Roman Urdu.
+
+**R5. Personal statement draft.** 350 to 450 words using only facts from the profile; missing facts become [ADD ...] placeholders. Editable and downloadable.
+
+**R6. Ask a question.** Chat about one scholarship, answered only from its stored facts, otherwise pointing to the official link.
+
+**R7. Safety and trust.** API keys in Streamlit secrets only. Every card links to the official site. Clear note to confirm dates before applying. No CV is stored after the session.
+
+---
+
+## 4. Tools and technologies
+
+| Layer | Choice | Why |
+|---|---|---|
+| UI and hosting | Streamlit, Streamlit Community Cloud | Taught in the course, free, deploys from GitHub |
+| LLM | Groq API, Llama 3.3 70B (OpenRouter fallback) | Fast and free tier; OpenAI-compatible client |
+| CV reading | pypdf | Simple text extraction |
+| Eligibility | Python rule engine (engine.py) | Deterministic and explainable, no hallucinated "yes" |
+| Data | data/scholarships.json, verified against official sites | Easy to update, reviewable on GitHub |
+| Code | GitHub | Required submission link |
+
+Architecture: CV → AI extracts profile → rule engine checks every scholarship → gaps → AI writes plan and statement → student downloads.
+
+---
+
+## 5. Financial details
+
+**Running cost for the demo: Rs 0.** Streamlit Community Cloud (free), Groq free tier, GitHub (free).
+
+**Cost at scale (estimate, to verify with current Groq pricing).** One full student session is about 3 LLM calls, roughly 6,000 tokens. Even on paid tiers this is a small fraction of a rupee per student, far below any consultant fee.
+
+**How it can sustain itself (students always free):**
+1. University career offices and ORICs: a dashboard of their students' matches and gaps (annual license).
+2. NGOs and CSR programs sponsoring access for public-sector universities.
+3. Optional paid human review of the final statement by past scholarship winners (revenue share).
+4. Partnerships with IELTS/Duolingo test prep (referral), since English test is the most common gap.
+
+---
+
+## 6. Scope
+
+**In scope (hackathon build):** R1 to R7, about 25 to 30 verified scholarships, English and Roman Urdu advice, deployed app, demo video.
+
+**Out of scope (later):** submitting applications for the student, Urdu script UI, deadline reminders on WhatsApp, automatic weekly re-check of scholarship websites, university admission matching, saved user accounts.
+
+**Limiting step:** verifying scholarship data against official sites. It was started first, in parallel with coding.
+
+---
+
+## 7. FAQ
+
+**External**
+- *Is it free?* Yes, for students.
+- *Is the deadline shown exact?* It shows the usual yearly window from the official site. Always confirm the exact date on the official link.
+- *Will it write my whole application?* No. It drafts a statement from your real facts. You finish and own it.
+- *Is my CV saved?* No, it is used only during your session.
+- *Which scholarships?* Fully funded international and major Pakistani schemes that accept Pakistani students.
+
+**Internal (hard questions)**
+- *Why not just use ChatGPT?* ChatGPT can invent rules and dates. Wazifa checks verified data with rules and gives the reason for every answer.
+- *What if a scholarship changes its rules?* Each entry has a "verified on" date; the list must be re-checked each cycle. Automating this is a planned feature.
+- *Risk of wrong advice?* The rule engine never guesses; unknown requirements stay empty and are shown as "check website".
+- *Dependency risk?* LLM provider is swappable (Groq or OpenRouter) through one setting.
+
+---
+
+## 8. Team contributions
+
+| Member | Role | Contribution |
+|---|---|---|
+| [ADD] | Lead | Idea, rule engine, deployment |
+| [ADD] | Data | Scholarship verification |
+| [ADD] | Design | Slides, UI review |
+| [ADD] | Presenter | Video, demo script |
