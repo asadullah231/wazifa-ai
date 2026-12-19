@@ -73,9 +73,9 @@ def card(r: dict) -> str:
     sub = [r.get("country", ""), r.get("funding", "")] + (r.get("levels") or [])[:2]
     lead = ""
     if ev["gaps"]:
-        lead = f"<div class='tk-lead fix'>To fix: {E(ev['gaps'][0])}</div>"
+        lead = f"<div class='mc-lead fix'>To fix: {E(ev['gaps'][0])}</div>"
     elif ev["blockers"]:
-        lead = f"<div class='tk-lead no'>Blocked: {E(ev['blockers'][0])}</div>"
+        lead = f"<div class='mc-lead no'>Blocked: {E(ev['blockers'][0])}</div>"
     items = "".join(f"<li class='ok'>{E(m)}</li>" for m in ev["met"])
     items += "".join(f"<li class='fix'>{E(g)}</li>" for g in ev["gaps"])
     items += "".join(f"<li class='chk'>{E(x)}</li>" for x in ev.get("checks", []))
@@ -91,21 +91,21 @@ def card(r: dict) -> str:
         d = date.fromisoformat(r.get("next_deadline") or "")
         left = (d - date.today()).days
         if left >= 0:
-            chip = (f"<div class='tk-cd{' hot' if left <= 60 else ''}'><b>{left}</b><span>days left</span>"
-                    f"<small>{d.strftime('%d %b')}</small></div>")
+            chip = (f"<span class='mc-days{' hot' if left <= 60 else ''}'><b>{left} days left</b>"
+                    f"<small>Closes {d.strftime('%d %b')}</small></span>")
     except ValueError:
         pass
-    return (f"<article class='tk tk-{cls} ty-{TYPE_SLUG.get(typ, 'scholarship')}' id='{viz.anchor(r)}'>"
-            f"<div class='tk-ring' style='--p:{ev['score']}'><b>{ev['score']}<small>%</small></b><span>match</span></div>"
-            f"<div class='tk-main'><div class='tk-meta'><span class='tk-type'>{E(typ)}</span>"
-            f"<span class='tk-st'>{label}</span></div>"
-            f"<h3 class='tk-name'>{E(r['name'])}</h3>"
-            f"<div class='tk-sub'>{E(' · '.join(x for x in sub if x))}</div>"
-            f"<div class='tk-when'>{E(window_text(r))}</div>{lead}</div>"
-            f"<div class='tk-side'>{chip}<a class='tk-link' href='{E(r.get('official_url', '#'))}' target='_blank' "
-            f"rel='noopener'>Official site &#8599;</a></div>"
-            f"<details class='tk-why'><summary>Why this result</summary>{dots}<ul class='checks'>{items}</ul>"
+    lft = f"<span class='mc-when'>{E(window_text(r))}</span>"
+    if chip:
+        lft = chip
+    return (f"<article class='mc mc-{cls}' id='{viz.anchor(r)}'>"
+            f"<div class='mc-top'><span>{E(typ)}</span><span class='mc-st'><i></i>{label}</span></div>"
+            f"<h3 class='mc-name'>{E(r['name'])}</h3>"
+            f"<div class='mc-sub'>{E(' · '.join(x for x in sub if x))}</div>{lead}"
+            f"<div class='mc-foot'><div class='mc-pct'><b>{ev['score']}%</b><span>match</span></div>{lft}</div>"
+            f"<div class='mc-act'><details><summary>Why this result</summary>{dots}<ul class='checks'>{items}</ul>"
             f"<div class='covers'><b>Covers:</b> {E(r.get('covers', ''))}</div>{also}</details>"
+            f"<a href='{E(r.get('official_url', '#'))}' target='_blank' rel='noopener'>Official site &#8599;</a></div>"
             f"</article>")
 
 
@@ -390,11 +390,7 @@ with tab1:
         st.markdown("<div class='blank'><b>Nothing in our list fits these goals yet</b>"
                     "<p>Try adding a goal or another region with 'Change my goals'.</p></div>", unsafe_allow_html=True)
     else:
-        st.markdown(viz.waffle(rows), unsafe_allow_html=True)
-        v1, v2 = st.columns(2, gap="medium")
-        v1.markdown(viz.by_type(rows), unsafe_allow_html=True)
-        v2.markdown(viz.gap_impact(rows), unsafe_allow_html=True)
-        st.markdown(viz.timeline(rows) + closing_soon(rows), unsafe_allow_html=True)
+        st.markdown(viz.waffle(rows) + closing_soon(rows), unsafe_allow_html=True)
         st.markdown("<div class='sec'>Your matches</div>", unsafe_allow_html=True)
         f1, f3 = st.columns([3, 1.2], vertical_alignment="center")
         kinds = f1.pills("Type", sorted({r.get("type", "Scholarship") for r in rows}), selection_mode="multi",
@@ -405,9 +401,14 @@ with tab1:
         if not shown:
             st.markdown("<div class='blank'><b>Nothing open right now</b><p>Turn on 'Show not a fit' to see what blocks you.</p></div>",
                         unsafe_allow_html=True)
-        cols = st.columns(2, gap="medium")
-        for i, r in enumerate(shown):
-            cols[i % 2].markdown(card(r), unsafe_allow_html=True)
+        else:
+            # ek hi grid: phone pe 1 column, laptop 2-3, badi screen 4
+            st.markdown("<div class='mc-grid'>" + "".join(card(r) for r in shown) + "</div>", unsafe_allow_html=True)
+        st.markdown("<div class='sec'>The full picture</div>", unsafe_allow_html=True)
+        v1, v2 = st.columns(2, gap="medium")
+        v1.markdown(viz.by_type(rows), unsafe_allow_html=True)
+        v2.markdown(viz.gap_impact(rows), unsafe_allow_html=True)
+        st.markdown(viz.timeline(rows), unsafe_allow_html=True)
 
 STEPS = [("searching", "Searching the web for new opportunities that fit your goals"),
          ("reading", "Reading each official page and drafting your application packs")]

@@ -166,13 +166,10 @@ def timeline(rows, limit: int = 10) -> str:
 
 
 def waffle(rows) -> str:
-    """Matches ka dark band: student ke numbers se ek jumla + har opportunity ka ek square."""
-    order = {"Ready to apply": 0, "Almost there": 1, "Not eligible": 2}
-    cls = {"Ready to apply": "ready", "Almost there": "almost", "Not eligible": "no"}
-    rs = sorted(rows, key=lambda r: order[r["_eval"]["status"]])
-    n = Counter(r["_eval"]["status"] for r in rs)
+    """Matches ka summary: ek bada saaf jumla + teen numbers. Apple jaisa, kam se kam cheezein."""
+    n = Counter(r["_eval"]["status"] for r in rows)
     today, soon = date.today(), 0
-    for r in rs:
+    for r in rows:
         if r["_eval"]["status"] == "Not eligible" or any(g.startswith("Finish your current degree") for g in r["_eval"]["gaps"]):
             continue
         try:
@@ -181,26 +178,11 @@ def waffle(rows) -> str:
         except ValueError:
             pass
     ready, almost = n["Ready to apply"], n["Almost there"]
-    cells = "".join(
-        f"<i class='wf wf-{cls[r['_eval']['status']]}' style='animation-delay:{i * 22}ms' "
-        f"data-tip='{E(r['name'])} · {E(r['_eval']['status'] if r['_eval']['status'] != 'Not eligible' else 'Not a fit')}'></i>"
-        for i, r in enumerate(rs))
-    if ready:
-        line1 = f"<em>{ready}</em> {'door is' if ready == 1 else 'doors are'} open to you right now."
-    else:
-        line1 = "No door is fully open yet."
-    bits = []
-    if almost:
-        bits.append(f"<em class='a'>{almost}</em> more open after one fix")
-    if soon:
-        bits.append(f"<em class='a'>{soon}</em> {'closes' if soon == 1 else 'close'} in the next 90 days")
-    line2 = (", and ".join(bits) + ".") if bits else "Nothing closes in the next 90 days."
-    return (
-        "<section class='board'><div class='board-l'>"
-        f"<div class='board-eye'>Your shortlist · {len(rs)} checked against official rules</div>"
-        f"<h2 class='board-h'>{line1}</h2><p class='board-p'>{line2[0].upper() + line2[1:]}</p>"
-        "<div class='board-lg'><span><i class='wf wf-ready'></i>Ready to apply</span>"
-        "<span><i class='wf wf-almost'></i>Almost there</span><span><i class='wf wf-no'></i>Not a fit this cycle</span></div>"
-        "</div><div class='board-r'>"
-        f"<div class='wf-grid' role='img' aria-label='{ready} ready, {almost} almost there, {n['Not eligible']} not a fit'>{cells}</div>"
-        "<div class='board-hint'>Each square is one opportunity. Hover to see which.</div></div></section>")
+    head = (f"{ready} {'opportunity is' if ready == 1 else 'opportunities are'} open to you."
+            if ready else "Nothing is fully open yet.")
+    stats = "".join(f"<div class='sm-s'><b{c}>{v}</b><span>{E(t)}</span></div>" for v, t, c in (
+        (ready, "Ready to apply", " class='g'"), (almost, "One fix away", " class='a'"),
+        (soon, "Close in 90 days", ""), (len(rows), "Checked for you", "")))
+    return (f"<section class='sm'><h2 class='sm-h'>{E(head)}</h2>"
+            f"<p class='sm-p'>Every result is checked against the official rules and your CV.</p>"
+            f"<div class='sm-row'>{stats}</div></section>")
