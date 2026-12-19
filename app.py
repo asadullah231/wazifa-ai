@@ -15,9 +15,10 @@ st.set_page_config(page_title="Wazifa AI", page_icon="🎓", layout="wide")
 st.markdown("""
 <style>
 .block-container {padding-top: 1.5rem;}
-.card {border:1px solid #e5e7eb;border-radius:12px;padding:14px 16px;margin-bottom:10px;background:#fff;}
+.card {border:1px solid #e5e7eb;border-radius:12px;padding:14px 16px;margin-bottom:10px;background:#fff;color:#111827;}
+.card a {color:#047857;font-weight:600}
 .ready {border-left:6px solid #16a34a;} .almost {border-left:6px solid #f59e0b;} .no {border-left:6px solid #d1d5db;opacity:.75}
-.pill {display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;margin-right:6px;background:#f3f4f6}
+.pill {display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;margin-right:6px;background:#ecfdf5;color:#065f46}
 .big {font-size:34px;font-weight:700;margin:0}
 </style>""", unsafe_allow_html=True)
 
@@ -135,6 +136,7 @@ with tab2:
             met = "".join(f"<div>✅ {m}</div>" for m in ev["met"])
             gaps = "".join(f"<div>🟠 {g}</div>" for g in ev["gaps"])
             blk = "".join(f"<div>⛔ {x}</div>" for x in ev["blockers"])
+            gaps += "".join(f"<div>ℹ️ {x}</div>" for x in ev.get("checks", []))
             st.markdown(f"""<div class='card {cls}'>
 <b>{r['name']}</b> · {r.get('country','')} <span style='float:right'><b>{ev['score']}%</b> · {ev['status']}</span><br>
 <span class='pill'>{r.get('funding','')}</span><span class='pill'>{', '.join(r.get('levels', []))}</span>

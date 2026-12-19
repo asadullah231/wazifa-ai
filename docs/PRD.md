@@ -20,7 +20,7 @@ Wazifa AI is a free scholarship advisor for Pakistani students. A student upload
 
 Lahore, 20 Dec 2026. Wazifa AI reads your CV, checks it against the real rules of fully funded scholarships, and tells you in plain words where you can apply, what you are missing, and what to do each week until the deadline.
 
-**The problem.** Scholarship information is spread over dozens of official websites, each with its own rules for CGPA, English tests, work experience, age and deadlines. Students from smaller cities hear about deadlines after they pass. Many pay consultants large fees just to be told which scholarships fit them [fact and source: see section 2]. Generic chatbots answer confidently but invent requirements and dates, which is risky when one missed rule means a rejected application.
+**The problem.** Scholarship information is spread over dozens of official websites, each with its own rules for CGPA, English tests, work experience, age and deadlines. Students in smaller cities often have no counsellor at all. Many pay consultants up to Rs 100,000 just to be told which scholarships fit them, and some lose millions to fake agents (sources in section 2). Generic chatbots answer confidently but invent requirements and dates, which is risky when one missed rule means a rejected application.
 
 **The solution.** Wazifa AI keeps a verified list of scholarships, each checked against its official website with a date. The eligibility check is done by rules, not guesses, so every "yes" or "no" comes with a reason. AI is used only where it helps: reading the CV, explaining the plan, and drafting a personal statement that uses only the student's real facts and marks gaps as [ADD ...] instead of inventing them. Advice is available in English or Roman Urdu.
 
@@ -40,7 +40,15 @@ Lahore, 20 Dec 2026. Wazifa AI reads your CV, checks it against the real rules o
 | Students who do apply | Miss one rule (IELTS, work experience, age) and get rejected | Read each website manually | Takes days per scholarship |
 | Students writing statements | Blank page, copy templates | ChatGPT | Invents facts, sounds generic |
 
-Supporting facts (sourced): [ADD from data/problem_facts.md: consultant fee range in PKR, number of Pakistani students abroad, guidance gap statistic, with links]
+Supporting facts (each checked on 19 Dec 2026, full notes in `data/problem_facts.md`):
+
+1. Over 114,000 Pakistani students studied abroad in 2023 (UNESCO data, cited by the US International Trade Administration). [trade.gov](https://www.trade.gov/market-intelligence/pakistan-higher-education-opportunities-0)
+2. A Lahore consultancy CEO says advance consultant fees should not exceed Rs 100,000; his own firm charges Rs 50,000 upfront plus Rs 50,000 at offer letter. He says 8 out of 10 students who reach him were already defrauded. [ProPakistani](https://propakistani.pk/perspective/the-dark-side-of-pakistans-study-abroad-consultancy-industry/)
+3. Reported scams include Rs 3 million paid for a Harvard admission that never existed. [Asia News Network, 16 Oct 2026](https://asianews.network/no-one-can-guarantee-harvard-how-to-spot-a-study-abroad-scam-in-pakistan/)
+4. IELTS or TOEFL costs PKR 40,000 to 50,000; many students, especially at state universities and in smaller cities, have no counsellor or mentor. [Express Tribune, Sep 2024](https://tribune.com.pk/story/2497850/the-scholarship-hustle-more-than-a-golden-ticket-out)
+5. Programs change and close: HEC lists the USAID Merit and Needs-Based scheme as closed for new intake after the 2025 funding cut. [HEC](https://hec.gov.pk/english/scholarshipsgrants/USAID-NeedsBased/)
+
+We found no official figure for how many students miss deadlines, so we do not claim one.
 
 ---
 
@@ -93,7 +101,7 @@ Architecture: CV → AI extracts profile → rule engine checks every scholarshi
 
 ## 6. Scope
 
-**In scope (hackathon build):** R1 to R7, about 25 to 30 verified scholarships, English and Roman Urdu advice, deployed app, demo video.
+**In scope (hackathon build):** R1 to R7, 26 verified scholarships (21 international, 5 Pakistani), English and Roman Urdu advice, deployed app, demo video.
 
 **Out of scope (later):** submitting applications for the student, Urdu script UI, deadline reminders on WhatsApp, automatic weekly re-check of scholarship websites, university admission matching, saved user accounts.
 

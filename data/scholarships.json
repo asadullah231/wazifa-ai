@@ -1,0 +1,969 @@
+[
+  {
+    "id": "chevening",
+    "name": "Chevening Scholarships",
+    "country": "UK",
+    "provider": "UK Foreign, Commonwealth and Development Office",
+    "levels": [
+      "Masters"
+    ],
+    "funding": "Fully funded",
+    "covers": "tuition, monthly stipend, return economy flight, visa cost, arrival and departure allowances",
+    "fields": [
+      "Any"
+    ],
+    "min_cgpa_4": null,
+    "english_test": "Varies",
+    "work_experience_years": 2,
+    "age_limit": null,
+    "max_age_note": "No upper age limit",
+    "other_requirements": [
+      "Undergraduate degree finished at least 2 years before the deadline",
+      "2,800 hours (about 2 years) work experience after the degree",
+      "Apply to 3 eligible UK courses, one unconditional offer by the offer deadline",
+      "Return home for at least 2 years after the award"
+    ],
+    "documents": [
+      "Online application with essays",
+      "Degree certificate and transcripts",
+      "2 references",
+      "Passport or national ID",
+      "Unconditional UK university offer"
+    ],
+    "usual_window": "Opens Aug, closes early Oct; interviews Mar to Apr; results from mid June",
+    "next_deadline": null,
+    "official_url": "https://www.chevening.org/scholarships/",
+    "verified_on": "2026-12-19",
+    "source_note": "chevening.org eligibility, work experience, application timeline and coverage FAQ pages. English test is set by the chosen university."
+  },
+  {
+    "id": "fulbright-pakistan",
+    "name": "Fulbright Degree Program (USEFP Pakistan)",
+    "country": "USA",
+    "provider": "USEFP / US Department of State",
+    "levels": [
+      "Masters",
+      "PhD"
+    ],
+    "funding": "Fully funded",
+    "covers": "tuition, textbooks, airfare, living stipend, health insurance",
+    "fields": [
+      "Any except clinical medicine"
+    ],
+    "min_cgpa_4": null,
+    "english_test": "TOEFL (taken after selection)",
+    "work_experience_years": null,
+    "age_limit": null,
+    "max_age_note": "",
+    "other_requirements": [
+      "16 years education for Masters, 18 years for PhD",
+      "GRE General with at least 145 in each section",
+      "2 years work experience for MBA or Public Policy applicants",
+      "Must live in Pakistan during the process and return after study"
+    ],
+    "documents": [
+      "Online application form",
+      "3 reference letters",
+      "GRE score report",
+      "Transcripts with grading scale",
+      "Attested degrees"
+    ],
+    "usual_window": "Opens early in the year, closes around 1 Apr; results mid Sep (2027 cycle closed 1 Apr 2026)",
+    "next_deadline": null,
+    "official_url": "https://usefp.org/scholarships/fulbright-degree.cfm",
+    "verified_on": "2026-12-19",
+    "source_note": "usefp.org Fulbright degree program page; status shown as closed, last deadline 1 Apr 2026."
+  },
+  {
+    "id": "daad-epos",
+    "name": "DAAD EPOS Development-Related Postgraduate Courses",
+    "country": "Germany",
+    "provider": "DAAD (German Academic Exchange Service)",
+    "levels": [
+      "Masters",
+      "PhD"
+    ],
+    "funding": "Fully funded",
+    "covers": "tuition waiver, monthly stipend, DAAD scholarship benefits",
+    "fields": [
+      "Development-related subjects on the EPOS course list"
+    ],
+    "min_cgpa_4": null,
+    "english_test": "Varies",
+    "work_experience_years": 2,
+    "age_limit": null,
+    "max_age_note": "Degree must not be older than 6 years at application",
+    "other_requirements": [
+      "Degree in the upper third of the class",
+      "Max 15 months in Germany before applying",
+      "Apply directly to up to 3 EPOS courses",
+      "Holders of a Masters must justify a second one"
+    ],
+    "documents": [
+      "DAAD application form",
+      "Motivation letter",
+      "Europass CV",
+      "Transcripts and degree",
+      "Employer certificate of 2 years experience",
+      "2 recommendation letters",
+      "English certificate"
+    ],
+    "usual_window": "Each course sets its own deadline, mostly Aug to Oct for the next winter intake",
+    "next_deadline": null,
+    "official_url": "https://www.daad.de/en/information-services-for-higher-education-institutions/further-information-on-daad-programmes/epos/",
+    "verified_on": "2026-12-19",
+    "source_note": "DAAD site returned 503 on 19 Dec 2026; details checked on University of Freiburg MEG EPOS page (2027/28 intake, deadline 15 Oct 2026). Recheck DAAD list."
+  },
+  {
+    "id": "erasmus-mundus",
+    "name": "Erasmus Mundus Joint Masters Scholarships",
+    "country": "EU (multiple)",
+    "provider": "European Commission (EACEA)",
+    "levels": [
+      "Masters"
+    ],
+    "funding": "Fully funded",
+    "covers": "participation costs, travel and visa contribution, monthly living allowance",
+    "fields": [
+      "Any"
+    ],
+    "min_cgpa_4": null,
+    "english_test": "Varies",
+    "work_experience_years": null,
+    "age_limit": null,
+    "max_age_note": "",
+    "other_requirements": [
+      "Bachelor degree, or final year and graduating before start",
+      "Open to all nationalities",
+      "Apply to each programme consortium directly",
+      "Not every programme offers scholarships"
+    ],
+    "documents": [
+      "Programme application form",
+      "CV",
+      "Degree and transcripts",
+      "Other documents vary by programme"
+    ],
+    "usual_window": "Most programmes open Oct, close Jan for the next academic year",
+    "next_deadline": null,
+    "official_url": "https://www.eacea.ec.europa.eu/scholarships/erasmus-mundus-catalogue_en",
+    "verified_on": "2026-12-19",
+    "source_note": "EACEA Erasmus Mundus catalogue page and erasmus-plus.ec.europa.eu EMJM page. Deadlines differ by programme."
+  },
+  {
+    "id": "commonwealth-masters",
+    "name": "Commonwealth Masters Scholarships (via HEC)",
+    "country": "UK",
+    "provider": "Commonwealth Scholarship Commission UK; HEC nominates",
+    "levels": [
+      "Masters"
+    ],
+    "funding": "Fully funded",
+    "covers": "tuition, return airfare, monthly stipend (1,712 GBP, 2,000 GBP London), study travel grant",
+    "fields": [
+      "Any"
+    ],
+    "min_cgpa_4": null,
+    "english_test": "Varies",
+    "work_experience_years": null,
+    "age_limit": null,
+    "max_age_note": "No upper age limit (HEC)",
+    "other_requirements": [
+      "First division 16-year Bachelor (UK 2:1 equivalent)",
+      "HAT score 60 or more (HAT-I to IV)",
+      "Apply on both CSC portal and HEC portal",
+      "Unable to afford UK study without the award"
+    ],
+    "documents": [
+      "Passport or CNIC",
+      "Full transcripts",
+      "At least 2 signed referee letters",
+      "HAT result",
+      "3 UK course choices"
+    ],
+    "usual_window": "Opens early Sep, closes around 20 Oct; nominations Dec; results Jul",
+    "next_deadline": null,
+    "official_url": "https://www.hec.gov.pk/english/HECAnnouncements/Pages/CW-Scholarship.aspx",
+    "verified_on": "2026-12-19",
+    "source_note": "HEC Commonwealth 2027-28 announcement (closed 20 Oct 2026) and cscuk.fcdo.gov.uk Masters page."
+  },
+  {
+    "id": "commonwealth-phd",
+    "name": "Commonwealth PhD Scholarships (via HEC)",
+    "country": "UK",
+    "provider": "Commonwealth Scholarship Commission UK; HEC nominates",
+    "levels": [
+      "PhD"
+    ],
+    "funding": "Fully funded",
+    "covers": "tuition, return airfare, monthly stipend, fieldwork support, family allowances, up to 36 months",
+    "fields": [
+      "Any"
+    ],
+    "min_cgpa_4": null,
+    "english_test": "Varies",
+    "work_experience_years": null,
+    "age_limit": null,
+    "max_age_note": "No upper age limit (HEC)",
+    "other_requirements": [
+      "First division 17/18-year MS or MPhil",
+      "HAT score 60 or more",
+      "Apply on both CSC portal and HEC portal",
+      "Nomination by HEC does not guarantee the award"
+    ],
+    "documents": [
+      "Passport or CNIC",
+      "Full transcripts",
+      "At least 2 signed referee letters",
+      "HAT result"
+    ],
+    "usual_window": "Opens early Sep, closes around 20 Oct; nominations Dec; results Jul",
+    "next_deadline": null,
+    "official_url": "https://cscuk.fcdo.gov.uk/scholarships/commonwealth-phd-scholarships/",
+    "verified_on": "2026-12-19",
+    "source_note": "cscuk.fcdo.gov.uk PhD page (Pakistan listed as eligible) and HEC Commonwealth 2027-28 announcement."
+  },
+  {
+    "id": "mext-research",
+    "name": "MEXT Japanese Government Scholarship (Research Students, Embassy route)",
+    "country": "Japan",
+    "provider": "Japan Ministry of Education (MEXT) via Embassy of Japan in Pakistan",
+    "levels": [
+      "Masters",
+      "PhD"
+    ],
+    "funding": "Fully funded",
+    "covers": "tuition, monthly stipend, return airfare",
+    "fields": [
+      "Any"
+    ],
+    "min_cgpa_4": null,
+    "english_test": "Varies",
+    "work_experience_years": null,
+    "age_limit": 34,
+    "max_age_note": "2027 guidelines: born on or after 2 Apr 1992",
+    "other_requirements": [
+      "Apply through the Embassy of Japan, not to MEXT directly",
+      "Field of study and research plan required",
+      "Embassy screening, written test and interview",
+      "Health certificate signed by a doctor"
+    ],
+    "documents": [
+      "Application form",
+      "Placement preference form",
+      "Field of study and research plan",
+      "Transcripts and degree",
+      "Recommendation letter",
+      "Certificate of health"
+    ],
+    "usual_window": "Opens Apr, closes late May; embassy screening May to Jul",
+    "next_deadline": null,
+    "official_url": "https://www.pk.emb-japan.go.jp/itpr_en/MEXT_Research_Scholarship.html",
+    "verified_on": "2026-12-19",
+    "source_note": "studyinjapan.go.jp 2027 embassy recommendation page; age from MEXT 2027 research guideline. Pakistan embassy page blocked fetch (403)."
+  },
+  {
+    "id": "turkiye-burslari",
+    "name": "Turkiye Burslari (Turkiye Scholarships)",
+    "country": "Turkey",
+    "provider": "Government of Turkiye (YTB)",
+    "levels": [
+      "Undergraduate",
+      "Masters",
+      "PhD"
+    ],
+    "funding": "Fully funded",
+    "covers": "tuition, monthly stipend, accommodation, health insurance, flight, 1-year Turkish course",
+    "fields": [
+      "Any"
+    ],
+    "min_cgpa_4": null,
+    "english_test": "Varies",
+    "work_experience_years": null,
+    "age_limit": null,
+    "max_age_note": "Under 21 Bachelor, under 30 Masters, under 35 PhD",
+    "other_requirements": [
+      "Min 70% for Bachelor, 75% for Masters and PhD",
+      "Min 90% for Medicine, Dentistry, Pharmacy",
+      "Monthly stipend 6,500 / 9,500 / 13,000 TL by level",
+      "Free online application"
+    ],
+    "documents": [
+      "Online application on TBBS",
+      "Other documents listed in the application system"
+    ],
+    "usual_window": "Opens 10 Jan, closes 20 Feb; interviews Apr to Jun; results early Aug",
+    "next_deadline": null,
+    "official_url": "https://www.turkiyeburslari.gov.tr/",
+    "verified_on": "2026-12-19",
+    "source_note": "turkiyeburslari.gov.tr scholarship programs, full-time programs and calendar pages. 2027 dates not yet posted."
+  },
+  {
+    "id": "stipendium-hungaricum",
+    "name": "Stipendium Hungaricum (via HEC)",
+    "country": "Hungary",
+    "provider": "Tempus Public Foundation, Hungary; HEC nominates",
+    "levels": [
+      "Undergraduate",
+      "Masters",
+      "PhD"
+    ],
+    "funding": "Fully funded",
+    "covers": "tuition, monthly stipend, dorm place or housing contribution, medical insurance",
+    "fields": [
+      "Any"
+    ],
+    "min_cgpa_4": null,
+    "english_test": "Varies",
+    "work_experience_years": null,
+    "age_limit": null,
+    "max_age_note": "No upper age limit; must be 18 by 31 Aug 2027",
+    "other_requirements": [
+      "Apply on both Hungarian portal and HEC portal",
+      "HAT or USAT score of at least 50%",
+      "Bond to return to Pakistan after study",
+      "Dual nationals not eligible"
+    ],
+    "documents": [
+      "Online application (Hungary)",
+      "Online application (HEC)",
+      "Degrees and transcripts",
+      "Passport or ID",
+      "HAT or USAT result",
+      "English proficiency proof"
+    ],
+    "usual_window": "Opens Nov, closes 15 Jan; results Jun",
+    "next_deadline": "2027-01-15",
+    "official_url": "https://stipendiumhungaricum.hu/apply/",
+    "verified_on": "2026-12-19",
+    "source_note": "Stipendium Hungaricum 2027/28 call PDF (15 Jan 2027, 2 pm CET), Pakistan partner page, HEC SHSP eligibility page."
+  },
+  {
+    "id": "gks-graduate",
+    "name": "Global Korea Scholarship (GKS) Graduate, Embassy Track",
+    "country": "South Korea",
+    "provider": "NIIED, Government of Korea; Embassy of Korea in Pakistan",
+    "levels": [
+      "Masters",
+      "PhD"
+    ],
+    "funding": "Fully funded",
+    "covers": "airfare, tuition, 1-year Korean language course, monthly allowance",
+    "fields": [
+      "Any"
+    ],
+    "min_cgpa_4": 2.64,
+    "english_test": "Not required (scores add points)",
+    "work_experience_years": null,
+    "age_limit": 39,
+    "max_age_note": "Must be under 40 (2026 guidelines)",
+    "other_requirements": [
+      "CGPA 80% or 2.64/4.0 or higher",
+      "Pakistan embassy track quota was 8 in 2026",
+      "Embassy document screening and interview",
+      "Apply online on Study in Korea system"
+    ],
+    "documents": [
+      "Application form",
+      "Personal statement",
+      "Study plan",
+      "1 recommendation letter",
+      "Degree certificates and transcripts (apostilled)",
+      "Proof of citizenship",
+      "Medical assessment form"
+    ],
+    "usual_window": "Embassy track opens and closes in Feb (2026: 12 to 25 Feb)",
+    "next_deadline": null,
+    "official_url": "https://overseas.mofa.go.kr/pk-en/brd/m_3150/view.do?seq=762165",
+    "verified_on": "2026-12-19",
+    "source_note": "Korean Embassy Pakistan 2026 GKS-G notice and 2026 GKS-G Application Guidelines (age, CGPA, benefits). 2027 notice not yet out."
+  },
+  {
+    "id": "csc-china-hec",
+    "name": "Chinese Government Scholarship (Type A, via HEC)",
+    "country": "China",
+    "provider": "China Scholarship Council; HEC nominates",
+    "levels": [
+      "Undergraduate",
+      "Masters",
+      "PhD"
+    ],
+    "funding": "Fully funded",
+    "covers": "tuition, accommodation, living allowance, medical insurance (full scholarship)",
+    "fields": [
+      "Any"
+    ],
+    "min_cgpa_4": null,
+    "english_test": "Varies",
+    "work_experience_years": null,
+    "age_limit": null,
+    "max_age_note": "Under 25 Bachelor, under 35 Masters, under 40 PhD",
+    "other_requirements": [
+      "USAT (Bachelor) or HAT (Masters, PhD) score 50 or more",
+      "CSCA test mandatory for undergraduate applicants",
+      "Apply on both CSC portal and HEC portal",
+      "61 seats for 2027-28 (25 BS, 21 MS, 15 PhD)"
+    ],
+    "documents": [
+      "HEC online application",
+      "CSC online application",
+      "Degrees and transcripts",
+      "HAT or USAT result",
+      "Passport"
+    ],
+    "usual_window": "Opens Nov to Dec, HEC deadline early Jan",
+    "next_deadline": "2027-01-05",
+    "official_url": "https://www.hec.gov.pk/english/HECAnnouncements/Pages/CGS.aspx",
+    "verified_on": "2026-12-19",
+    "source_note": "HEC CGS 2027-28 announcement (5 Jan 2027, 4 pm PST) and HEC CGSP eligibility page. Coverage from university CSC page (campuschina.org blocked)."
+  },
+  {
+    "id": "australia-awards-pakistan",
+    "name": "Australia Awards Scholarships (Pakistan)",
+    "country": "Australia",
+    "provider": "Australian Government (DFAT)",
+    "levels": [
+      "Masters"
+    ],
+    "funding": "Fully funded",
+    "covers": "tuition, return airfare, establishment allowance, living expenses, health cover",
+    "fields": [
+      "Climate change",
+      "Women and girls empowerment",
+      "Agriculture and water security",
+      "Infrastructure",
+      "Inclusive economic development"
+    ],
+    "min_cgpa_4": null,
+    "english_test": "IELTS, TOEFL or PTE required",
+    "work_experience_years": 5,
+    "age_limit": 45,
+    "max_age_note": "Not more than 45 at time of application",
+    "other_requirements": [
+      "16 years of education",
+      "5 years relevant work experience in Pakistan",
+      "Development Impact and Linkages Plan",
+      "Return to Pakistan for at least 2 years"
+    ],
+    "documents": [
+      "Development Impact and Linkages Plan",
+      "Degree certificates",
+      "Transcripts",
+      "Detailed CV",
+      "IELTS, TOEFL or PTE result",
+      "Academic referee report"
+    ],
+    "usual_window": "Opens 1 Feb, closes 30 Apr (for study starting next year)",
+    "next_deadline": null,
+    "official_url": "https://australiaawardspakistan.org/",
+    "verified_on": "2026-12-19",
+    "source_note": "Australia Awards Pakistan Country Profile Intake 2027 PDF. Intake 2028 dates not yet published."
+  },
+  {
+    "id": "gates-cambridge",
+    "name": "Gates Cambridge Scholarship",
+    "country": "UK",
+    "provider": "Gates Cambridge Trust, University of Cambridge",
+    "levels": [
+      "Masters",
+      "PhD"
+    ],
+    "funding": "Fully funded",
+    "covers": "tuition, maintenance (23,152 GBP a year), airfare, visa and health surcharge",
+    "fields": [
+      "Any"
+    ],
+    "min_cgpa_4": null,
+    "english_test": "Varies",
+    "work_experience_years": null,
+    "age_limit": null,
+    "max_age_note": "",
+    "other_requirements": [
+      "Citizen of any country outside the UK",
+      "PhD, MLitt or one-year postgraduate course at Cambridge",
+      "No MBA, MFin or other professional degrees",
+      "Selection on academics, leadership, commitment to others"
+    ],
+    "documents": [
+      "Cambridge graduate application",
+      "Gates Cambridge statement",
+      "2 academic references",
+      "Gates Cambridge reference",
+      "Transcripts",
+      "Research proposal (some PhDs)"
+    ],
+    "usual_window": "Opens Sep; international round deadline early Dec or early Jan by course",
+    "next_deadline": "2027-01-06",
+    "official_url": "https://www.gatescambridge.org/apply/timeline/",
+    "verified_on": "2026-12-19",
+    "source_note": "gatescambridge.org timeline, eligibility and scholarship pages. 6 Jan 2027 applies only to courses with the January deadline; others closed 8 Dec 2026."
+  },
+  {
+    "id": "rhodes-pakistan",
+    "name": "Rhodes Scholarship for Pakistan",
+    "country": "UK",
+    "provider": "Rhodes Trust, University of Oxford",
+    "levels": [
+      "Masters",
+      "PhD"
+    ],
+    "funding": "Fully funded",
+    "covers": "Oxford course fees and stipend",
+    "fields": [
+      "Any"
+    ],
+    "min_cgpa_4": null,
+    "english_test": "Varies",
+    "work_experience_years": null,
+    "age_limit": null,
+    "max_age_note": "Age window applies; see Pakistan Information for Candidates",
+    "other_requirements": [
+      "Pakistani citizen with Pakistani passport",
+      "At least 4 of last 10 years studying in Pakistan",
+      "Pakistani school leaving exam or Pakistani undergraduate degree",
+      "Personal statement up to 1,000 words"
+    ],
+    "documents": [
+      "CNIC or passport",
+      "Certified transcripts",
+      "Matric and Inter result sheets",
+      "CV (2 pages)",
+      "Personal and academic statements",
+      "3 academic and 1 character referee",
+      "Photo"
+    ],
+    "usual_window": "Opens 1 Jun, closes 5 Aug (for Oxford entry the next October)",
+    "next_deadline": null,
+    "official_url": "https://www.rhodeshouse.ox.ac.uk/scholarships/applications/pakistan/",
+    "verified_on": "2026-12-19",
+    "source_note": "Rhodes House Pakistan eligibility page (closing 5 Aug 2026) and Pakistan applicant checklist PDF. Exact age dates not shown on page, so left null."
+  },
+  {
+    "id": "schwarzman",
+    "name": "Schwarzman Scholars",
+    "country": "China",
+    "provider": "Schwarzman Scholars, Tsinghua University",
+    "levels": [
+      "Masters"
+    ],
+    "funding": "Fully funded",
+    "covers": "one-year fully funded Masters in Global Affairs at Tsinghua",
+    "fields": [
+      "Global affairs (any undergraduate background)"
+    ],
+    "min_cgpa_4": null,
+    "english_test": "IELTS 7, TOEFL 100 or Duolingo 130 (waivers apply)",
+    "work_experience_years": null,
+    "age_limit": 28,
+    "max_age_note": "At least 18 and not yet 29 on 1 Aug of enrollment year",
+    "other_requirements": [
+      "Undergraduate degree done before 1 Aug of enrollment year",
+      "Leadership potential is central",
+      "1-minute video introduction"
+    ],
+    "documents": [
+      "CV (max 2 pages)",
+      "Leadership essay (750 words)",
+      "Statement of purpose (500 words)",
+      "Transcripts",
+      "3 recommendation letters",
+      "Video introduction"
+    ],
+    "usual_window": "Global round open Apr to Sep; selection Oct to Nov",
+    "next_deadline": null,
+    "official_url": "https://www.schwarzmanscholars.org/admissions/",
+    "verified_on": "2026-12-19",
+    "source_note": "schwarzmanscholars.org admissions page (Class of 2028-2029). Detailed coverage list not shown; homepage says fully funded."
+  },
+  {
+    "id": "kaust",
+    "name": "KAUST Fellowship (MS, MS/PhD, PhD)",
+    "country": "Saudi Arabia",
+    "provider": "King Abdullah University of Science and Technology",
+    "levels": [
+      "Masters",
+      "PhD"
+    ],
+    "funding": "Fully funded",
+    "covers": "full tuition, monthly stipend, housing, medical cover, relocation",
+    "fields": [
+      "Science",
+      "Engineering",
+      "Computer science"
+    ],
+    "min_cgpa_4": null,
+    "english_test": "Varies",
+    "work_experience_years": null,
+    "age_limit": null,
+    "max_age_note": "",
+    "other_requirements": [
+      "No separate fellowship form, funding comes with admission",
+      "Over 90% of admitted students funded",
+      "Final terms stated in the admission offer"
+    ],
+    "documents": [
+      "Online application",
+      "Transcripts",
+      "CV",
+      "Statement of purpose",
+      "3 referee contacts",
+      "English test score"
+    ],
+    "usual_window": "Fall intake: opens late Sep, Round 2 deadline early Jan",
+    "next_deadline": "2027-01-03",
+    "official_url": "https://admissions.kaust.edu.sa/how-to-apply/admission-timelines",
+    "verified_on": "2026-12-19",
+    "source_note": "KAUST admissions homepage and timeline page (Fall 2027 Round 2 deadline 3 Jan 2027, marked tentative). Document list from secondary sources."
+  },
+  {
+    "id": "nl-scholarship",
+    "name": "NL Scholarship (formerly Holland Scholarship)",
+    "country": "Netherlands",
+    "provider": "Dutch Ministry of Education and Dutch universities",
+    "levels": [
+      "Undergraduate",
+      "Masters"
+    ],
+    "funding": "Partial",
+    "covers": "5,000 EUR once, in first year",
+    "fields": [
+      "Varies by university"
+    ],
+    "min_cgpa_4": null,
+    "english_test": "Varies",
+    "work_experience_years": null,
+    "age_limit": null,
+    "max_age_note": "",
+    "other_requirements": [
+      "Non-EEA nationality",
+      "Full-time program at a participating Dutch institution",
+      "No previous Dutch degree",
+      "Apply through the university's scholarship page"
+    ],
+    "documents": [
+      "University application",
+      "Scholarship form per university"
+    ],
+    "usual_window": "Deadlines set by each university, usually Feb to May",
+    "next_deadline": null,
+    "official_url": "https://www.studyinnl.org/finances/holland-scholarship",
+    "verified_on": "2026-12-19",
+    "source_note": "studyinnl.org NL Scholarship page; 2027-2028 round open, dates per university."
+  },
+  {
+    "id": "eiffel",
+    "name": "France Excellence Eiffel Scholarship",
+    "country": "France",
+    "provider": "French Ministry for Europe and Foreign Affairs (Campus France)",
+    "levels": [
+      "Masters",
+      "PhD"
+    ],
+    "funding": "Partial",
+    "covers": "monthly allowance, return international flight, health insurance (no tuition)",
+    "fields": [
+      "Priority fields set by the program"
+    ],
+    "min_cgpa_4": null,
+    "english_test": "Varies",
+    "work_experience_years": null,
+    "age_limit": null,
+    "max_age_note": "Up to 29 for Masters, up to 35 for PhD",
+    "other_requirements": [
+      "French university applies on your behalf, not the student",
+      "Must be admitted to a French institution first",
+      "Results from mid April"
+    ],
+    "documents": [
+      "Application file submitted by the French institution"
+    ],
+    "usual_window": "Call opens Oct; institutions submit by early Jan",
+    "next_deadline": "2027-01-06",
+    "official_url": "https://www.campusfrance.org/en/eiffel-scholarship-program-of-excellence",
+    "verified_on": "2026-12-19",
+    "source_note": "Campus France Eiffel 2027 page (deadline 6 Jan 2027 for institutions). Students must ask their French university well before this."
+  },
+  {
+    "id": "knight-hennessy",
+    "name": "Knight-Hennessy Scholars",
+    "country": "USA",
+    "provider": "Stanford University",
+    "levels": [
+      "Masters",
+      "PhD"
+    ],
+    "funding": "Fully funded",
+    "covers": "tuition and fees, living stipend, annual travel, relocation stipend, up to 3 years",
+    "fields": [
+      "Any Stanford graduate program"
+    ],
+    "min_cgpa_4": null,
+    "english_test": "Varies",
+    "work_experience_years": null,
+    "age_limit": null,
+    "max_age_note": "First bachelor degree earned in Jan 2020 or later (2027 cohort)",
+    "other_requirements": [
+      "Must also apply to a Stanford graduate program",
+      "No restrictions on age, college or field",
+      "Video statement by invitation only"
+    ],
+    "documents": [
+      "Online application",
+      "Resume",
+      "Transcripts and test scores",
+      "Recommendation letters",
+      "Short answers and essay"
+    ],
+    "usual_window": "Opens Jun, closes autumn (2028 cohort opens Jun 2027)",
+    "next_deadline": null,
+    "official_url": "https://knight-hennessy.stanford.edu/admission",
+    "verified_on": "2026-12-19",
+    "source_note": "knight-hennessy.stanford.edu admission, eligibility and funding pages; 2027 cohort closed."
+  },
+  {
+    "id": "jj-wbgsp",
+    "name": "Joint Japan/World Bank Graduate Scholarship Program",
+    "country": "Multiple (outside Pakistan)",
+    "provider": "World Bank and Government of Japan",
+    "levels": [
+      "Masters"
+    ],
+    "funding": "Fully funded",
+    "covers": "tuition, monthly living allowance, return airfare plus 600 USD travel allowance, basic medical insurance",
+    "fields": [
+      "Development-related"
+    ],
+    "min_cgpa_4": null,
+    "english_test": "Varies",
+    "work_experience_years": 3,
+    "age_limit": null,
+    "max_age_note": "",
+    "other_requirements": [
+      "3 years paid development work in last 6 years",
+      "In full-time development job when applying",
+      "Unconditional admission to a JJ/WBGSP partner Masters",
+      "No dual citizenship of a developed country"
+    ],
+    "documents": [
+      "Online application",
+      "Unconditional admission letter",
+      "Bachelor degree",
+      "Proof of work experience"
+    ],
+    "usual_window": "Window 1 mid Jan to late Feb; Window 2 late Mar to late May",
+    "next_deadline": "2027-02-26",
+    "official_url": "https://www.worldbank.org/en/programs/scholarships/jj-wbgsp",
+    "verified_on": "2026-12-19",
+    "source_note": "World Bank JJ/WBGSP page (2027 Window 1: 18 Jan to 26 Feb 2027) and 2026 guidelines PDF listing Pakistan as eligible."
+  },
+  {
+    "id": "aga-khan-foundation",
+    "name": "Aga Khan Foundation International Scholarship",
+    "country": "Multiple",
+    "provider": "Aga Khan Foundation (AKDN)",
+    "levels": [
+      "Masters",
+      "PhD"
+    ],
+    "funding": "Partial",
+    "covers": "50% grant and 50% loan for study costs",
+    "fields": [
+      "Any"
+    ],
+    "min_cgpa_4": null,
+    "english_test": "Varies",
+    "work_experience_years": null,
+    "age_limit": null,
+    "max_age_note": "No strict limit; preference for under 30",
+    "other_requirements": [
+      "Masters prioritised; PhD funded for first 2 years only",
+      "Loan repayment starts 6 months after studies end",
+      "Apply through the local AKF office"
+    ],
+    "documents": [
+      "AKF application form",
+      "Other documents per local AKF office"
+    ],
+    "usual_window": "Opens early in the year; 2027-28 cycle expected to open early 2027",
+    "next_deadline": null,
+    "official_url": "https://the.akdn/en/what-we-do/developing-human-capacity/education/international-scholarships",
+    "verified_on": "2026-12-19",
+    "source_note": "AKDN international scholarships page; Pakistan listed; 2026-2027 cycle closed."
+  },
+  {
+    "id": "hec-overseas-phase3",
+    "name": "HEC Overseas Scholarship Phase-III (MS/MPhil leading to PhD, PhD)",
+    "country": "Pakistan (study abroad)",
+    "provider": "Higher Education Commission of Pakistan",
+    "levels": [
+      "Masters",
+      "PhD"
+    ],
+    "funding": "Fully funded",
+    "covers": "stipend, tuition, health insurance at top 200 QS/THE universities",
+    "fields": [
+      "HEC thematic areas"
+    ],
+    "min_cgpa_4": 3.0,
+    "english_test": "Varies",
+    "work_experience_years": null,
+    "age_limit": null,
+    "max_age_note": "PhD 35 (40 for public sector staff); MS 30 (35 for public sector staff)",
+    "other_requirements": [
+      "CGPA 3.0/4.0 or first division in last degree",
+      "Valid HAT score",
+      "Only one second division allowed, no D grades",
+      "Rs 3,000 processing fee; deed and surety bond"
+    ],
+    "documents": [
+      "Online application on eservices.hec.gov.pk",
+      "HAT result",
+      "NOC (employees and ex-HEC scholars)",
+      "Rs 3,000 fee via 1LINK"
+    ],
+    "usual_window": "Batch 4 opened 9 Aug, closed 28 Aug 2026; next batch date not announced",
+    "next_deadline": null,
+    "official_url": "https://www.hec.gov.pk/english/scholarshipsgrants/OSSPHase-III",
+    "verified_on": "2026-12-19",
+    "source_note": "HEC OSS Phase-III page (Batch IV). Page shows conflicting test dates (19 and 27 Sep 2026)."
+  },
+  {
+    "id": "hec-need-based",
+    "name": "HEC Need-Based Scholarship",
+    "country": "Pakistan",
+    "provider": "Higher Education Commission of Pakistan",
+    "levels": [
+      "Undergraduate"
+    ],
+    "funding": "Fully funded",
+    "covers": "university fees plus Rs 6,000 monthly stipend for full program",
+    "fields": [
+      "Any"
+    ],
+    "min_cgpa_4": null,
+    "english_test": "Not required",
+    "work_experience_years": null,
+    "age_limit": null,
+    "max_age_note": "",
+    "other_requirements": [
+      "Admitted on merit at a participating public university",
+      "Self-finance admissions not eligible",
+      "Need judged by university award committee",
+      "No reapplying each year once selected"
+    ],
+    "documents": [
+      "Need-based application form from university",
+      "Other documents per university financial aid office"
+    ],
+    "usual_window": "After fall admissions; each university sets its own deadline",
+    "next_deadline": null,
+    "official_url": "https://www.hec.gov.pk/english/scholarshipsgrants/NBS/Pages/Eligibility-Criteria.aspx",
+    "verified_on": "2026-12-19",
+    "source_note": "HEC NBS eligibility page. HEC page gives no income cap; some universities cite Rs 45,000 per month. Documents vary by university."
+  },
+  {
+    "id": "cm-punjab-honhaar",
+    "name": "CM Punjab Honhaar Scholarship",
+    "country": "Pakistan",
+    "provider": "Punjab Higher Education Commission",
+    "levels": [
+      "Undergraduate"
+    ],
+    "funding": "Partial",
+    "covers": "100% tuition fees",
+    "fields": [
+      "Selected disciplines at Punjab public universities and colleges"
+    ],
+    "min_cgpa_4": null,
+    "english_test": "Not required",
+    "work_experience_years": null,
+    "age_limit": null,
+    "max_age_note": "",
+    "other_requirements": [
+      "Punjab domicile",
+      "Family income below Rs 300,000 a month (affidavit)",
+      "Inter marks 70% sciences, 65% arts, 80% medical",
+      "Enrolled in 1st or 2nd semester of a selected discipline"
+    ],
+    "documents": [
+      "Online application on portal",
+      "Income affidavit on e-stamp paper",
+      "Punjab domicile",
+      "Matric and Inter results"
+    ],
+    "usual_window": "Portal opens around Oct (2026 phase per press: Oct to 9 Nov)",
+    "next_deadline": null,
+    "official_url": "https://honhaarscholarship.punjabhec.gov.pk/",
+    "verified_on": "2026-12-19",
+    "source_note": "punjab.gov.pk Honhaar program page (2025 criteria). 2026 dates from press only; check portal."
+  },
+  {
+    "id": "peef",
+    "name": "PEEF Scholarships (Punjab Educational Endowment Fund)",
+    "country": "Pakistan",
+    "provider": "Punjab Educational Endowment Fund",
+    "levels": [
+      "Intermediate",
+      "Masters"
+    ],
+    "funding": "Partial",
+    "covers": "varies by program (fees and stipend)",
+    "fields": [
+      "Any"
+    ],
+    "min_cgpa_4": null,
+    "english_test": "Not required",
+    "work_experience_years": null,
+    "age_limit": null,
+    "max_age_note": "",
+    "other_requirements": [
+      "Need and merit based, mostly Punjab domicile",
+      "Quota for other provinces, AJK, GB, ex-FATA",
+      "Special quota for orphans, minorities, disabled, BPS 1-4 children",
+      "Apply via portal or partner institution, not PEEF office"
+    ],
+    "documents": [
+      "Online application on PEEF portal",
+      "Other documents per program call"
+    ],
+    "usual_window": "Outreach (Intermediate) and Masters calls through the year; check portal",
+    "next_deadline": null,
+    "official_url": "https://scholarship.peef.org.pk/peef-scholarships",
+    "verified_on": "2026-12-19",
+    "source_note": "peef.org.pk homepage (Intermediate 2026-27 outreach shortlist published 13 Dec 2026). Income caps differ by program."
+  },
+  {
+    "id": "peef-cmms",
+    "name": "PEEF Chief Minister Merit Scholarship (CMMS) for PhD Abroad",
+    "country": "Pakistan (study abroad)",
+    "provider": "Punjab Educational Endowment Fund",
+    "levels": [
+      "PhD"
+    ],
+    "funding": "Fully funded",
+    "covers": "100% tuition, boarding and lodging, health insurance, airfare",
+    "fields": [
+      "Any (80% science, 20% social sciences and arts)"
+    ],
+    "min_cgpa_4": null,
+    "english_test": "Varies",
+    "work_experience_years": null,
+    "age_limit": 35,
+    "max_age_note": "35 or under at time of application",
+    "other_requirements": [
+      "PhD offer from a QS top 50 university in the subject",
+      "At least 60% marks throughout academic career",
+      "Family income Rs 200,000 a month or less",
+      "Public sector regular faculty not eligible"
+    ],
+    "documents": [
+      "Online application",
+      "PhD admission offer (QS top 50 in subject)"
+    ],
+    "usual_window": "Usually closes around 30 Apr (last listed deadline 30 Apr 2025)",
+    "next_deadline": null,
+    "official_url": "https://www.peef.org.pk/cmms",
+    "verified_on": "2026-12-19",
+    "source_note": "peef.org.pk CMMS page (updated 13 Dec 2026); 10% seats for non-Punjab students."
+  }
+]

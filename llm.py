@@ -77,7 +77,7 @@ Write:
 3. Week-by-week plan to submit before the usual window "{s.get('usual_window')}" (6-8 short lines).
 4. Documents checklist (from the scholarship facts) with one tip each.
 5. One honest risk.
-Short bullets. No em dashes."""
+Format as markdown: each part as a '#### ' heading followed by '- ' bullet lines. Short bullets. No em dashes."""
     return chat([{"role": "system", "content": sys}, {"role": "user", "content": user}], temperature=0.3)
 
 

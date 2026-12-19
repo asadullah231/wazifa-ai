@@ -43,32 +43,49 @@ def _level_ok(profile, s):
     return any(target.lower() in l.lower() or l.lower() in target.lower() for l in levels)
 
 
-def _english_required(s):
+VAGUE = ("any", "varies", "priority", "thematic", "list", "related", "program", "selected", "set by")
+
+
+def _english_rule(s):
+    """'none' | 'check' (rule varies / after selection) | 'required'."""
     t = (s.get("english_test") or "").lower()
-    return bool(t) and "not required" not in t
+    if not t or "not required" in t:
+        return "none"
+    if "varies" in t or "after selection" in t:
+        return "check"
+    return "required"
 
 
-def _field_ok(profile, s):
+def _field_rule(profile, s):
+    """'ok' | 'check' (list is descriptive, confirm on site) | 'no'."""
     fields = [f.lower() for f in (s.get("fields") or [])]
-    if not fields or any(f in ("any", "all fields", "all") for f in fields):
-        return True
+    if not fields or any(f.strip() in ("any", "all fields", "all") for f in fields):
+        return "ok"
     mine = (profile.get("field") or "").lower()
     if not mine:
-        return True
-    return any(f in mine or mine in f or set(f.split()) & set(mine.split()) for f in fields)
+        return "check"
+    words = {w for w in mine.split() if len(w) > 3}
+    if any(f in mine or mine in f or words & set(f.split()) for f in fields):
+        return "ok"
+    if any(v in f for f in fields for v in VAGUE):
+        return "check"
+    return "no"
 
 
 def evaluate(profile, s):
-    """Return dict: status, score (0-100), met (list), gaps (list of fixable), blockers (list)."""
-    met, gaps, blockers = [], [], []
+    """Return dict: status, score (0-100), met, gaps (fixable), checks (confirm on site), blockers."""
+    met, gaps, checks, blockers = [], [], [], []
 
     if _level_ok(profile, s):
         met.append(f"Offers {profile.get('target_level') or 'your level'}")
     else:
         blockers.append(f"Only for {', '.join(s.get('levels', []))}")
 
-    if _field_ok(profile, s):
+    fr = _field_rule(profile, s)
+    if fr == "ok":
         met.append("Your field is accepted")
+    elif fr == "check":
+        checks.append(f"Confirm your field: {', '.join(s.get('fields', [])[:3])}")
     else:
         blockers.append(f"Fields limited to: {', '.join(s.get('fields', [])[:4])}")
 
@@ -82,12 +99,15 @@ def evaluate(profile, s):
         else:
             blockers.append(f"CGPA {mine} is below {need}")
 
-    if _english_required(s):
-        has_test = bool(profile.get("english_test")) and str(profile.get("english_test")).lower() not in ("none", "no", "")
+    rule = _english_rule(s)
+    has_test = bool(profile.get("english_test")) and str(profile.get("english_test")).lower() not in ("none", "no", "")
+    if rule == "required":
         if has_test:
             met.append(f"English test: {profile.get('english_test')}")
         else:
             gaps.append(f"Take an English test ({s.get('english_test')})")
+    elif rule == "check" and not has_test:
+        checks.append(f"English proof rule: {s.get('english_test')}, check the official page")
 
     wx = s.get("work_experience_years")
     if wx:
@@ -113,7 +133,7 @@ def evaluate(profile, s):
     prefs = [c.lower() for c in profile.get("preferred_countries") or []]
     country_bonus = 5 if prefs and any(p in (s.get("country") or "").lower() for p in prefs) else 0
 
-    total = len(met) + len(gaps) + len(blockers)
+    total = len(met) + len(gaps) + len(blockers) + 0.5 * len(checks)
     score = round(100 * len(met) / total) if total else 50
     score = min(100, score + country_bonus)
     if profile.get("full_funding_only") and s.get("funding") != "Fully funded":
@@ -126,7 +146,7 @@ def evaluate(profile, s):
         status = "Almost there"
     else:
         status = "Ready to apply"
-    return {"status": status, "score": score, "met": met, "gaps": gaps, "blockers": blockers}
+    return {"status": status, "score": score, "met": met, "gaps": gaps, "checks": checks, "blockers": blockers}
 
 
 def match_all(profile, scholarships):
