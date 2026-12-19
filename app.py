@@ -12,6 +12,7 @@ from pathlib import Path
 import streamlit as st
 from pypdf import PdfReader
 
+import auth
 import engine
 import llm
 import viz
@@ -55,118 +56,6 @@ def window_text(s: dict) -> str:
             return d
     return (s.get("usual_window") or "See official website").split(";")[0][:80]
 
-
-if "profile" not in st.session_state:
-    st.session_state.profile = None
-
-ops = engine.load_scholarships()
-by_type = Counter(s.get("type", "Scholarship") for s in ops)
-
-# ---------- Navbar ----------
-st.markdown(
-    "<nav class='nav'><div class='brand'><span class='logo'>W</span>Wazifa AI</div>"
-    f"<div class='nav-r'><span class='chip-soft'><i class='dot'></i>{len(ops)} verified opportunities</span>"
-    "<span class='chip-plain'>Free for every student</span></div></nav>", unsafe_allow_html=True)
-
-# ---------- Hero ----------
-providers = ["Chevening", "Fulbright", "Erasmus Mundus", "DAAD", "CERN", "KAUST", "MEXT", "Gates Cambridge",
-             "Humboldt", "Google Summer of Code", "World Bank", "Hult Prize"]
-st.markdown(
-    "<section class='hero'>"
-    "<div class='hero-pill'>Built for Pakistani students · checked on official websites</div>"
-    "<h1 class='hero-h'>Find every <span class='rot'><span>scholarship</span><span>fellowship</span>"
-    "<span>internship</span><span>scholarship</span></span><br>you can actually win.</h1>"
-    f"<p class='hero-p'>Upload your CV. Wazifa checks it against the real rules of {len(ops)} opportunities, "
-    "shows exactly what you are missing, and plans your next 12 months. No consultant, no fee.</p>"
-    "<div class='hero-stats'>"
-    + "".join(f"<div><b>{n}</b><span>{t.lower()}{'s' if n > 1 else ''}</span></div>" for t, n in by_type.most_common(5))
-    + "</div>"
-    "<div class='trust'><span>Includes</span>" + "".join(f"<em>{p}</em>" for p in providers) + "</div>"
-    "</section>", unsafe_allow_html=True)
-
-tab1, tab2, tab3 = st.tabs(["Your profile", "Your matches", "Roadmap"])
-
-# ---------- Tab 1: Profile ----------
-with tab1:
-    left, right = st.columns([7, 5], gap="large")
-    with left:
-        with st.container(key="card_cv"):
-            st.markdown("<div class='card-h'>Tell us about yourself</div>"
-                        "<div class='card-sub'>Upload a CV or write a few lines. We only use what you give us.</div>",
-                        unsafe_allow_html=True)
-            up = st.file_uploader("CV (PDF)", type=["pdf"])
-            text = st.text_area("Or write it here", height=170, key="cv_text",
-                                placeholder="Degree, CGPA, English test, work experience, projects, what you want to study...")
-            b1, b2 = st.columns([1, 1])
-            b1.selectbox("Sample", ["Try a sample profile", "Graduate (Ali)", "Student (Sara)"], key="sample_pick",
-                         label_visibility="collapsed", on_change=load_sample)
-            go = b2.button("Analyse my profile", type="primary", use_container_width=True)
-            if "(sample profile" in text:
-                st.caption("Sample profile loaded. Not a real person.")
-
-        if go:
-            raw = text or ""
-            if up:
-                reader = PdfReader(io.BytesIO(up.read()))
-                raw = "\n".join((p.extract_text() or "") for p in reader.pages) + "\n" + raw
-            if not raw.strip():
-                st.warning("Upload a CV or write a few lines about yourself.")
-            else:
-                with st.status("Reading your profile...", expanded=True) as status:
-                    st.write("Reading your CV")
-                    try:
-                        prof = llm.extract_profile(raw)
-                    except Exception as e:
-                        status.update(label="Could not reach the AI", state="error")
-                        st.error(str(e))
-                        st.stop()
-                    st.write(f"Checking {len(ops)} opportunities against their official rules")
-                    time.sleep(0.4)
-                    st.write("Finding gaps you can fix")
-                    st.session_state.profile = prof
-                    status.update(label="Done. Open 'Your matches'.", state="complete")
-
-    with right:
-        p = st.session_state.profile
-        with st.container(key="card_profile"):
-            if not p:
-                st.markdown(
-                    "<div class='card-h'>Your profile</div>"
-                    "<div class='empty'><div class='empty-ic'>1</div><div><b>Add your details on the left</b>"
-                    "<p>We read your degree, CGPA, tests, experience and achievements, then you can correct anything.</p></div></div>"
-                    "<div class='empty'><div class='empty-ic'>2</div><div><b>See your matches</b>"
-                    "<p>Every result shows what you meet and what you still need.</p></div></div>"
-                    "<div class='empty'><div class='empty-ic'>3</div><div><b>Get your 12-month roadmap</b>"
-                    "<p>Month by month, with real application windows.</p></div></div>", unsafe_allow_html=True)
-            else:
-                page = st.container()  # summary baad me bharte hain taake edits foran dikhen
-                with st.expander("Correct the details"):
-                    p["target_level"] = st.selectbox("Next degree", engine.LEVELS,
-                                                     index=engine.LEVELS.index(p["target_level"]) if p.get("target_level") in engine.LEVELS else 1)
-                    p["cgpa"] = st.text_input("CGPA or %", value=str(p.get("cgpa") or ""))
-                    p["english_test"] = st.text_input("English test (leave empty if none)", value=p.get("english_test") or "")
-                    p["work_experience_years"] = st.number_input("Work experience (years)", 0.0, 40.0,
-                                                                 float(p.get("work_experience_years") or 0), 0.5)
-                    p["age"] = st.number_input("Age", 15, 60, int(p.get("age") or 23))
-                    cur = engine.stage_of(p)
-                    p["current_stage"] = st.selectbox("Where you are now", engine.STAGES,
-                                                      index=engine.STAGES.index(cur) if cur in engine.STAGES else 2)
-                p["want_types"] = st.pills("Looking for", engine.TYPES, selection_mode="multi",
-                                           default=p.get("want_types") or engine.TYPES) or engine.TYPES
-                p["full_funding_only"] = st.toggle("Scholarships: fully funded only", value=True)
-                yrs = float(p.get("work_experience_years") or 0)
-                fields = [("Field", p.get("field") or "-"), ("Next degree", p.get("target_level") or "-"),
-                          ("CGPA", p.get("cgpa") or "-"), ("English test", p.get("english_test") or "None yet"),
-                          ("Experience", f"{yrs:g} year" + ("" if yrs == 1 else "s")), ("Stage", engine.stage_of(p) or "-")]
-                kv = "".join(f"<div class='kv'><span>{k}</span><b>{E(str(v))}</b></div>" for k, v in fields)
-                chips = "".join(f"<span class='tag'>{E(a)}</span>" for a in (p.get("achievements") or [])[:5])
-                name = p.get("name") or "Student"
-                page.markdown(
-                    f"<div class='who'><div class='avatar'>{E(name[:1].upper())}</div><div><div class='card-h' style='margin:0'>{E(name)}</div>"
-                    f"<div class='card-sub' style='margin:0'>Age {E(str(p.get('age') or '-'))}</div></div></div>"
-                    f"<div class='kvs'>{kv}</div>"
-                    + (f"<div class='lbl'>Strengths we found</div><div class='tags'>{chips}</div>" if chips else ""),
-                    unsafe_allow_html=True)
 
 STATUS = {"Ready to apply": ("ready", "Ready to apply"), "Almost there": ("almost", "Almost there")}
 
@@ -228,96 +117,346 @@ def closing_soon(rows) -> str:
     return f"<div class='sec'>Closing soon for you</div><div class='cs-row'>{items}</div>"
 
 
-# ---------- Tab 2: Matches ----------
-with tab2:
-    p = st.session_state.profile
-    if not p:
-        st.markdown("<div class='blank'><b>No matches yet</b><p>Add your CV in 'Your profile' or try a sample profile.</p></div>",
-                    unsafe_allow_html=True)
+
+ops = engine.load_scholarships()
+
+# ---------- Goals: why the student is here ----------
+GOALS = {
+    "Fully funded Masters or PhD abroad": ["Scholarship"],
+    "Internship or research experience": ["Internship"],
+    "Fellowship or leadership program": ["Fellowship", "Leadership program"],
+    "Research funding (PhD or postdoc)": ["Research grant"],
+    "Competitions and prizes": ["Competition"],
+    "Summer school or exchange": ["Summer school", "Exchange program"],
+}
+REGIONS = {
+    "UK": ["UK"], "USA and Canada": ["USA", "Canada"],
+    "Europe": ["Germany", "EU (multiple)", "Hungary", "Netherlands", "France", "Switzerland", "Turkey"],
+    "East Asia": ["Japan", "South Korea", "China", "Philippines"], "Middle East": ["Saudi Arabia"],
+    "Australia": ["Australia"], "Online": ["Online"], "Pakistan": ["Pakistan"],
+}
+ANYWHERE = ("Multiple", "Multiple (outside Pakistan)", "Pakistan (study abroad)")  # har region me chalte hain
+
+for k, v in {"user": None, "goals": None, "profile": None, "step": 1}.items():
+    st.session_state.setdefault(k, v)
+
+
+def persist():
+    u = st.session_state.user
+    if u and not u.get("demo"):
+        auth.save_state(u["email"], {"goals": st.session_state.goals, "profile": st.session_state.profile})
+
+
+def sign_out():
+    for k in list(st.session_state.keys()):
+        del st.session_state[k]
+
+
+def relevant(p, g):
+    """Sirf wo jo student ke goal, stage aur region se mile."""
+    types = {t for goal in g["goals"] for t in GOALS.get(goal, [])}
+    allowed = {c for reg in g.get("regions") or [] for c in REGIONS.get(reg, [])}
+    rows = []
+    for r in engine.match_all(p, ops):
+        if r.get("type", "Scholarship") not in types:
+            continue
+        c = r.get("country", "")
+        if allowed and c not in allowed and c not in ANYWHERE:
+            continue
+        rows.append(r)
+    return rows
+
+
+def apply_goals(p, g):
+    p["current_stage"] = g["stage"]
+    if g.get("degree"):
+        p["target_level"] = g["degree"]
+    p["want_types"] = sorted({t for goal in g["goals"] for t in GOALS.get(goal, [])})
+    p.setdefault("full_funding_only", True)
+    return p
+
+
+def topbar(show_user=True):
+    u = st.session_state.user
+    with st.container(key="topbar"):
+        c1, c2, c3 = st.columns([6, 3, 1.3], vertical_alignment="center")
+        c1.markdown("<div class='brand'><span class='logo'>W</span>Wazifa AI</div>", unsafe_allow_html=True)
+        if show_user and u:
+            c2.markdown(f"<div class='me'><span class='avatar sm'>{E(u['name'][:1].upper())}</span>{E(u['name'])}"
+                        f"{' · demo' if u.get('demo') else ''}</div>", unsafe_allow_html=True)
+            c3.button("Sign out", on_click=sign_out, use_container_width=True)
+        else:
+            c2.markdown(f"<div class='me'><span class='chip-soft'><i class='dot'></i>{len(ops)} verified opportunities</span></div>",
+                        unsafe_allow_html=True)
+
+
+def stepper(n):
+    names = ["Your goal", "About you", "Your CV"]
+    st.markdown("<div class='stepper'>" + "".join(
+        f"<div class='stp{' on' if i + 1 == n else ''}{' done' if i + 1 < n else ''}'><b>{'&#10003;' if i + 1 < n else i + 1}</b>{t}</div>"
+        for i, t in enumerate(names)) + "</div>", unsafe_allow_html=True)
+
+
+# ================= 1. Landing + sign in =================
+if not st.session_state.user:
+    topbar(show_user=False)
+    providers = ["Chevening", "Fulbright", "Erasmus Mundus", "DAAD", "CERN", "KAUST", "MEXT", "Gates Cambridge",
+                 "Humboldt", "Google Summer of Code", "World Bank", "Hult Prize"]
+    st.markdown(
+        "<section class='hero'>"
+        "<div class='hero-pill'>Built for Pakistani students · checked on official websites</div>"
+        "<h1 class='hero-h'>Find every <span class='rot'><span>scholarship</span><span>fellowship</span>"
+        "<span>internship</span><span>scholarship</span></span><br>you can actually win.</h1>"
+        f"<p class='hero-p'>Tell us your goal and upload your CV. Wazifa checks you against the real rules of {len(ops)} "
+        "opportunities and shows only the ones that fit you. No consultant, no fee.</p>"
+        "<div class='trust'><span>Includes</span>" + "".join(f"<em>{p}</em>" for p in providers) + "</div>"
+        "</section>", unsafe_allow_html=True)
+    _, mid, _ = st.columns([1, 1.25, 1])
+    with mid:
+        with st.container(key="card_auth"):
+            t_in, t_up = st.tabs(["Sign in", "Create account"])
+            with t_in:
+                with st.form("signin", border=False):
+                    em = st.text_input("Email", autocomplete="email")
+                    pw = st.text_input("Password", type="password", autocomplete="current-password")
+                    if st.form_submit_button("Sign in", type="primary", use_container_width=True):
+                        user, err = auth.sign_in(em, pw)
+                        if err:
+                            st.error(err)
+                        else:
+                            saved = auth.load_state(user["email"])
+                            st.session_state.update(user=user, goals=saved.get("goals"), profile=saved.get("profile"))
+                            st.rerun()
+            with t_up:
+                with st.form("signup", border=False):
+                    nm = st.text_input("Your name", autocomplete="name")
+                    em2 = st.text_input("Email ", autocomplete="email")
+                    pw2 = st.text_input("Password (at least 6 characters)", type="password", autocomplete="new-password")
+                    if st.form_submit_button("Create my account", type="primary", use_container_width=True):
+                        user, err = auth.sign_up(nm, em2, pw2)
+                        if err:
+                            st.error(err)
+                        else:
+                            st.session_state.update(user=user)
+                            st.rerun()
+        if st.button("Just looking? Continue with a demo account", use_container_width=True):
+            st.session_state.user = {"email": "demo", "name": "Demo student", "demo": True}
+            st.rerun()
+        st.caption("Your CV and answers are only used to find your matches.")
+    st.stop()
+
+# ================= 2. Onboarding =================
+g = st.session_state.goals
+if not g or not g.get("done") or not st.session_state.profile:
+    topbar()
+    g = st.session_state.goals = g or {"goals": [], "stage": None, "degree": None, "regions": [], "done": False}
+    step = 3 if g.get("done") else st.session_state.step
+    _, mid, _ = st.columns([1, 2.4, 1])
+    with mid:
+        stepper(step)
+        with st.container(key="card_onb"):
+            if step == 1:
+                st.markdown("<div class='q'>What brings you to Wazifa?</div>"
+                            "<div class='card-sub'>Pick everything you want. We will only show you these.</div>", unsafe_allow_html=True)
+                pick = st.pills("Goals", list(GOALS), selection_mode="multi", default=g["goals"] or None,
+                                label_visibility="collapsed", key="pick_goals")
+                if st.button("Continue", type="primary", disabled=not pick):
+                    g["goals"] = list(pick)
+                    st.session_state.step = 2
+                    st.rerun()
+            elif step == 2:
+                st.markdown("<div class='q'>Where are you right now?</div>", unsafe_allow_html=True)
+                stage = st.pills("Stage", engine.STAGES, default=g["stage"], label_visibility="collapsed", key="pick_stage")
+                degree = None
+                if "Fully funded Masters or PhD abroad" in g["goals"] or "Research funding (PhD or postdoc)" in g["goals"]:
+                    st.markdown("<div class='q sm'>Which degree do you want next?</div>", unsafe_allow_html=True)
+                    degree = st.pills("Degree", ["Masters", "PhD", "Postdoc"], default=g.get("degree"),
+                                      label_visibility="collapsed", key="pick_degree")
+                st.markdown("<div class='q sm'>Where would you like to go?</div>"
+                            "<div class='card-sub'>Leave empty for anywhere.</div>", unsafe_allow_html=True)
+                regions = st.pills("Regions", list(REGIONS), selection_mode="multi", default=g["regions"] or None,
+                                   label_visibility="collapsed", key="pick_regions")
+                b1, b2 = st.columns([1, 3])
+                if b1.button("Back"):
+                    st.session_state.step = 1
+                    st.rerun()
+                if b2.button("Continue", type="primary", disabled=not stage):
+                    g.update(stage=stage, degree=degree, regions=list(regions or []))
+                    st.session_state.step = 3
+                    if st.session_state.profile:  # CV pehle se hai: seedha matches
+                        g["done"] = True
+                        st.session_state.profile = apply_goals(st.session_state.profile, g)
+                        persist()
+                    st.rerun()
+            else:
+                st.markdown("<div class='q'>Now your CV</div>"
+                            "<div class='card-sub'>Upload a PDF or write a few lines. We read your CGPA, tests, experience and achievements.</div>",
+                            unsafe_allow_html=True)
+                up = st.file_uploader("CV (PDF)", type=["pdf"])
+                text = st.text_area("Or write it here", height=150, key="cv_text",
+                                    placeholder="Degree, CGPA, English test, work experience, projects...")
+                b0, b1, b2 = st.columns([1, 1.6, 2])
+                if b0.button("Back"):
+                    g["done"] = False
+                    st.session_state.step = 2
+                    st.rerun()
+                b1.selectbox("Sample", ["Try a sample profile", "Graduate (Ali)", "Student (Sara)"], key="sample_pick",
+                             label_visibility="collapsed", on_change=load_sample)
+                go = b2.button("Show my matches", type="primary", use_container_width=True)
+                if "(sample profile" in (text or ""):
+                    st.caption("Sample profile loaded. Not a real person.")
+                if go:
+                    raw = text or ""
+                    if up:
+                        reader = PdfReader(io.BytesIO(up.read()))
+                        raw = "\n".join((pg.extract_text() or "") for pg in reader.pages) + "\n" + raw
+                    if not raw.strip():
+                        st.warning("Upload a CV or write a few lines about yourself.")
+                    else:
+                        with st.status("Reading your CV...", expanded=True) as status:
+                            try:
+                                prof = llm.extract_profile(raw)
+                            except Exception as e:
+                                status.update(label="Could not reach the AI", state="error")
+                                st.error(str(e))
+                                st.stop()
+                            st.write(f"Checking {len(ops)} opportunities against their official rules")
+                            time.sleep(0.3)
+                            st.write("Keeping only what fits your goals")
+                            g["done"] = True
+                            st.session_state.profile = apply_goals(prof, g)
+                            persist()
+                        st.rerun()
+    st.stop()
+
+# ================= 3. The app: only what fits =================
+topbar()
+p = st.session_state.profile
+rows = relevant(p, g)
+name = (p.get("name") or st.session_state.user["name"]).split(" (")[0]
+goal_chips = "".join(f"<span class='gchip'>{E(x)}</span>" for x in g["goals"])
+where = ", ".join(g.get("regions") or []) or "Anywhere"
+h1, h2 = st.columns([5, 1.4], vertical_alignment="bottom")
+h1.markdown(f"<div class='hello'>Hi {E(name.split()[0])}, here is what fits you</div>"
+            f"<div class='gline'>{goal_chips}<span class='gwhere'>{E(g['stage'])} · {E(where)}</span></div>",
+            unsafe_allow_html=True)
+if h2.button("Change my goals", use_container_width=True):
+    g["done"] = False
+    st.session_state.step = 1
+    st.rerun()
+
+tab1, tab2, tab3 = st.tabs(["Your matches", "Roadmap", "Your profile"])
+
+with tab1:
+    if not rows:
+        st.markdown("<div class='blank'><b>Nothing in our list fits these goals yet</b>"
+                    "<p>Try adding a goal or another region with 'Change my goals'.</p></div>", unsafe_allow_html=True)
     else:
-        want = p.get("want_types") or engine.TYPES
-        rows = [r for r in engine.match_all(p, ops) if r.get("type", "Scholarship") in want]
-        ready = [r for r in rows if r["_eval"]["status"] == "Ready to apply"]
-        almost = [r for r in rows if r["_eval"]["status"] == "Almost there"]
         st.markdown(viz.waffle(rows), unsafe_allow_html=True)
-        st.markdown("<div class='sec'>At a glance</div>", unsafe_allow_html=True)
         v1, v2 = st.columns(2, gap="medium")
         v1.markdown(viz.by_type(rows), unsafe_allow_html=True)
         v2.markdown(viz.gap_impact(rows), unsafe_allow_html=True)
         st.markdown(viz.timeline(rows) + closing_soon(rows), unsafe_allow_html=True)
         st.markdown("<div class='sec'>Your matches</div>", unsafe_allow_html=True)
-        kinds = st.pills("Type", sorted({r.get("type", "Scholarship") for r in rows}), selection_mode="multi",
+        f1, f3 = st.columns([3, 1.2], vertical_alignment="center")
+        kinds = f1.pills("Type", sorted({r.get("type", "Scholarship") for r in rows}), selection_mode="multi",
                          label_visibility="collapsed")
-        f2, f3 = st.columns([3, 2])
-        pick = f2.multiselect("Country", sorted({r.get("country", "") for r in rows}), placeholder="All countries",
-                              label_visibility="collapsed")
         show_no = f3.toggle("Show not a fit", value=False)
         shown = [r for r in rows if (not kinds or r.get("type", "Scholarship") in kinds)
-                 and (not pick or r.get("country") in pick)
                  and (show_no or r["_eval"]["status"] != "Not eligible")]
         if not shown:
-            st.markdown("<div class='blank'><b>Nothing matches these filters</b><p>Clear a filter or turn on 'Show not a fit'.</p></div>",
+            st.markdown("<div class='blank'><b>Nothing open right now</b><p>Turn on 'Show not a fit' to see what blocks you.</p></div>",
                         unsafe_allow_html=True)
         cols = st.columns(2, gap="medium")
         for i, r in enumerate(shown):
             cols[i % 2].markdown(card(r), unsafe_allow_html=True)
 
-# ---------- Tab 3: Roadmap ----------
-with tab3:
-    p = st.session_state.profile
-    lang = st.session_state.get("lang") or "English"
-    if not p:
-        st.markdown("<div class='blank'><b>Your roadmap starts with your profile</b><p>Add your CV in 'Your profile' first.</p></div>",
-                    unsafe_allow_html=True)
+with tab2:
+    open_rows = [r for r in rows if r["_eval"]["status"] != "Not eligible"]
+    hh1, hh2 = st.columns([3, 1.3])
+    hh1.markdown("<div class='sec' style='margin-top:6px'>Your next 12 months</div>", unsafe_allow_html=True)
+    lang = hh2.segmented_control("Language", ["English", "Roman Urdu"], default="English", key="lang",
+                                 label_visibility="collapsed") or "English"
+    if not open_rows:
+        st.warning("No open matches yet. Try 'Change my goals' or correct your details in 'Your profile'.")
     else:
-        want = p.get("want_types") or engine.TYPES
-        rows = [r for r in engine.match_all(p, ops)
-                if r["_eval"]["status"] != "Not eligible" and r.get("type", "Scholarship") in want]
-        h1, h2 = st.columns([3, 1.3])
-        h1.markdown("<div class='sec' style='margin-top:6px'>Your next 12 months</div>", unsafe_allow_html=True)
-        lang = h2.segmented_control("Language", ["English", "Roman Urdu"], default="English", key="lang",
-                                    label_visibility="collapsed") or "English"
-        if not rows:
-            st.warning("No open matches yet. Try another degree level or turn off 'fully funded only'.")
-        else:
-            with st.container(key="card_road"):
-                if not st.session_state.get("roadmap"):
-                    st.markdown("<div class='card-h'>A month-by-month plan across your best matches</div>"
-                                "<div class='card-sub'>Gap fixes first, then each application inside its real window.</div>",
-                                unsafe_allow_html=True)
-                if st.button("Build my 12-month roadmap", type="primary"):
-                    with st.spinner("Lining up your best opportunities month by month..."):
-                        st.session_state.roadmap = llm.roadmap(p, rows, lang)
-                if st.session_state.get("roadmap"):
-                    st.markdown(st.session_state.roadmap)
-                    st.download_button("Download roadmap", st.session_state.roadmap, file_name="wazifa-roadmap.md")
+        with st.container(key="card_road"):
+            if not st.session_state.get("roadmap"):
+                st.markdown("<div class='card-h'>A month-by-month plan across your best matches</div>"
+                            "<div class='card-sub'>Gap fixes first, then each application inside its real window.</div>",
+                            unsafe_allow_html=True)
+            if st.button("Build my 12-month roadmap", type="primary"):
+                with st.spinner("Lining up your best opportunities month by month..."):
+                    st.session_state.roadmap = llm.roadmap(p, open_rows, lang)
+            if st.session_state.get("roadmap"):
+                st.markdown(st.session_state.roadmap)
+                st.download_button("Download roadmap", st.session_state.roadmap, file_name="wazifa-roadmap.md")
 
-            st.markdown("<div class='sec'>Apply to one opportunity</div>", unsafe_allow_html=True)
-            with st.container(key="card_apply"):
-                names = [f"{r['name']} · {r['_eval']['status']} · {r['_eval']['score']}%" for r in rows]
-                i = st.selectbox("Choose an opportunity", range(len(rows)), format_func=lambda k: names[k])
-                s = rows[i]
-                ev = s.pop("_eval")
-                colA, colB = st.columns(2)
-                if colA.button("Build my action plan", type="primary", use_container_width=True):
-                    with st.spinner("Planning your application..."):
-                        st.session_state.plan = llm.action_plan(p, s, ev, lang)
-                if colB.button("Draft my personal statement", use_container_width=True):
-                    with st.spinner("Writing from your real story..."):
-                        st.session_state.statement = llm.draft_statement(p, s)
-                if st.session_state.get("plan"):
-                    st.markdown(st.session_state.plan)
-                    st.download_button("Download plan", st.session_state.plan, file_name="wazifa-plan.md")
-                if st.session_state.get("statement"):
-                    st.text_area("Personal statement draft (edit freely)", st.session_state.statement, height=360)
-                    st.download_button("Download statement", st.session_state.statement, file_name="statement-draft.txt")
+        st.markdown("<div class='sec'>Apply to one opportunity</div>", unsafe_allow_html=True)
+        with st.container(key="card_apply"):
+            names = [f"{r['name']} · {r['_eval']['status']} · {r['_eval']['score']}%" for r in open_rows]
+            i = st.selectbox("Choose an opportunity", range(len(open_rows)), format_func=lambda k: names[k])
+            s = dict(open_rows[i])
+            ev = s.pop("_eval")
+            colA, colB = st.columns(2)
+            if colA.button("Build my action plan", type="primary", use_container_width=True):
+                with st.spinner("Planning your application..."):
+                    st.session_state.plan = llm.action_plan(p, s, ev, lang)
+            if colB.button("Draft my personal statement", use_container_width=True):
+                with st.spinner("Writing from your real story..."):
+                    st.session_state.statement = llm.draft_statement(p, s)
+            if st.session_state.get("plan"):
+                st.markdown(st.session_state.plan)
+                st.download_button("Download plan", st.session_state.plan, file_name="wazifa-plan.md")
+            if st.session_state.get("statement"):
+                st.text_area("Personal statement draft (edit freely)", st.session_state.statement, height=360)
+                st.download_button("Download statement", st.session_state.statement, file_name="statement-draft.txt")
 
-            q = st.chat_input("Ask anything about this opportunity, e.g. Can I apply in my final semester?")
-            if q:
-                with st.chat_message("user"):
-                    st.write(q)
-                with st.chat_message("assistant"):
-                    st.write(llm.ask(q, p, s, lang))
+        q = st.chat_input("Ask anything about this opportunity, e.g. Can I apply in my final semester?")
+        if q:
+            with st.chat_message("user"):
+                st.write(q)
+            with st.chat_message("assistant"):
+                st.write(llm.ask(q, p, s, lang))
+
+with tab3:
+    left, right = st.columns([5, 7], gap="large")
+    with left:
+        with st.container(key="card_profile"):
+            page = st.container()
+            with st.expander("Correct the details"):
+                p["target_level"] = st.selectbox("Next degree", engine.LEVELS,
+                                                 index=engine.LEVELS.index(p["target_level"]) if p.get("target_level") in engine.LEVELS else 1)
+                p["cgpa"] = st.text_input("CGPA or %", value=str(p.get("cgpa") or ""))
+                p["english_test"] = st.text_input("English test (leave empty if none)", value=p.get("english_test") or "")
+                p["work_experience_years"] = st.number_input("Work experience (years)", 0.0, 40.0,
+                                                             float(p.get("work_experience_years") or 0), 0.5)
+                p["age"] = st.number_input("Age", 15, 60, int(p.get("age") or 23))
+                if st.button("Save changes", type="primary"):
+                    persist()
+                    st.toast("Saved. Your matches are updated.")
+            p["full_funding_only"] = st.toggle("Scholarships: fully funded only", value=p.get("full_funding_only", True))
+            yrs = float(p.get("work_experience_years") or 0)
+            fields = [("Field", p.get("field") or "-"), ("Next degree", p.get("target_level") or "-"),
+                      ("CGPA", p.get("cgpa") or "-"), ("English test", p.get("english_test") or "None yet"),
+                      ("Experience", f"{yrs:g} year" + ("" if yrs == 1 else "s")), ("Stage", engine.stage_of(p) or "-")]
+            kv = "".join(f"<div class='kv'><span>{k}</span><b>{E(str(v))}</b></div>" for k, v in fields)
+            chips = "".join(f"<span class='tag'>{E(a)}</span>" for a in (p.get("achievements") or [])[:5])
+            page.markdown(
+                f"<div class='who'><div class='avatar'>{E(name[:1].upper())}</div><div><div class='card-h' style='margin:0'>{E(name)}</div>"
+                f"<div class='card-sub' style='margin:0'>Age {E(str(p.get('age') or '-'))}</div></div></div>"
+                f"<div class='kvs'>{kv}</div>"
+                + (f"<div class='lbl'>Strengths we found</div><div class='tags'>{chips}</div>" if chips else ""),
+                unsafe_allow_html=True)
+    with right:
+        with st.container(key="card_cv"):
+            st.markdown("<div class='card-h'>Upload a newer CV</div>"
+                        "<div class='card-sub'>Got a new test score or job? Start again with your latest CV. Your goals stay.</div>",
+                        unsafe_allow_html=True)
+            if st.button("Replace my CV"):
+                st.session_state.profile = None
+                persist()
+                st.rerun()
 
 _, model, provider = llm.get_client()
 st.markdown(f"<footer class='foot'><span>Wazifa AI · Pak Angels GenAI Cohort 12 Mid Hackathon</span>"
