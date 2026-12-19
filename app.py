@@ -1,8 +1,11 @@
 """Wazifa AI: free scholarship advisor for Pakistani students.
 Flow: CV -> profile (AI) -> eligibility check on verified list (rules) -> gaps -> plan + statement (AI).
+Design: passport + boarding pass. Har match ek boarding pass hai, stub pe visa stamp.
 """
+import html
 import io
 import time
+from pathlib import Path
 
 import streamlit as st
 from pypdf import PdfReader
@@ -10,17 +13,32 @@ from pypdf import PdfReader
 import engine
 import llm
 
-st.set_page_config(page_title="Wazifa AI", page_icon="🎓", layout="wide")
+st.set_page_config(page_title="Wazifa AI · Free scholarship advisor", page_icon="🎓", layout="wide")
+st.markdown(f"<style>{(Path(__file__).parent / 'style.css').read_text(encoding='utf-8')}</style>", unsafe_allow_html=True)
 
-st.markdown("""
-<style>
-.block-container {padding-top: 1.5rem;}
-.card {border:1px solid #e5e7eb;border-radius:12px;padding:14px 16px;margin-bottom:10px;background:#fff;color:#111827;}
-.card a {color:#047857;font-weight:600}
-.ready {border-left:6px solid #16a34a;} .almost {border-left:6px solid #f59e0b;} .no {border-left:6px solid #d1d5db;opacity:.75}
-.pill {display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;margin-right:6px;background:#ecfdf5;color:#065f46}
-.big {font-size:34px;font-weight:700;margin:0}
-</style>""", unsafe_allow_html=True)
+E = html.escape
+
+# country -> 3 letter code (boarding pass route)
+CODES = {"UK": "GBR", "USA": "USA", "Germany": "DEU", "EU (multiple)": "EUR", "Japan": "JPN", "Turkey": "TUR",
+         "Hungary": "HUN", "South Korea": "KOR", "China": "CHN", "Australia": "AUS", "Saudi Arabia": "SAU",
+         "Netherlands": "NLD", "France": "FRA", "Pakistan": "PAK"}
+
+
+def code(country: str) -> str:
+    return CODES.get(country, "INT")
+
+
+def window_text(s: dict) -> str:
+    d = s.get("next_deadline")
+    if d:
+        try:
+            from datetime import date
+            return "Closes " + date.fromisoformat(d).strftime("%d %b %Y")
+        except ValueError:
+            return d
+    w = (s.get("usual_window") or "See website").split(";")[0]
+    return w[:70]
+
 
 SAMPLE_CV = """Ali Raza (sample profile, not a real person)
 Age 23. BS Chemical Engineering, University of Engineering and Technology Lahore, CGPA 3.45/4.0, graduated 2025.
@@ -34,42 +52,57 @@ Goal: Masters in Renewable Energy or Chemical Engineering abroad, fully funded, 
 if "profile" not in st.session_state:
     st.session_state.profile = None
 
+scholarships = engine.load_scholarships()
+
 # ---------- Sidebar ----------
 with st.sidebar:
-    st.markdown("## 🎓 Wazifa AI")
+    st.markdown("<div class='side-brand'>Wazifa<span>.</span>AI</div>", unsafe_allow_html=True)
     st.caption("A free scholarship advisor for every Pakistani student.")
     lang = st.radio("Advice language", ["English", "Roman Urdu"], horizontal=True)
     _, model, provider = llm.get_client()
     st.caption(f"AI: {provider or 'not connected'} · {model or 'add GROQ_API_KEY'}")
-    st.divider()
-    st.markdown("**How it works**\n1. Read your CV\n2. Check every scholarship's real rules\n3. Show what you are missing\n4. Write your plan and statement")
-    st.caption("Scholarship rules come from official websites. Always confirm dates on the official link before applying.")
+    st.markdown("<div class='section-lbl' style='margin-top:18px'>How it works</div>"
+                "<ol class='side-steps'><li>Reads your CV</li><li>Checks each scholarship's official rules</li>"
+                "<li>Shows what you are missing</li><li>Writes your plan and statement</li></ol>", unsafe_allow_html=True)
+    st.caption("Rules come from official websites, checked 19 Dec 2026. Always confirm dates on the official link before applying.")
 
-scholarships = engine.load_scholarships()
-
-st.markdown("# Find the scholarships you can actually win")
-c1, c2, c3 = st.columns(3)
-c1.markdown(f"<p class='big'>{len(scholarships)}</p>Verified scholarships", unsafe_allow_html=True)
-c2.markdown("<p class='big'>Rs 0</p>Cost to the student", unsafe_allow_html=True)
-c3.markdown("<p class='big'>2 min</p>From CV to plan", unsafe_allow_html=True)
-st.divider()
+# ---------- Hero: passport cover + departures board ----------
+dests = []
+for s in scholarships:
+    c = code(s.get("country", ""))
+    if c not in dests and c != "PAK":
+        dests.append(c)
+tiles = "".join(f"<span class='tile'>{c}</span>" for c in dests)
+intl = sum(1 for s in scholarships if code(s.get("country", "")) != "PAK")
+st.markdown(
+    "<div class='hero'>"
+    "<div class='hero-eyebrow'>Wazifa AI · Free scholarship advisor</div>"
+    "<div class='hero-title'>Which scholarships will <em>actually</em> take you?</div>"
+    f"<p class='hero-sub'>Upload your CV. Wazifa checks it against the official rules of {len(scholarships)} scholarships, "
+    "shows exactly what you are missing, and writes your application plan. No consultant, no fee.</p>"
+    "<div class='board'><span class='board-lbl'>DEPARTURES</span><span class='tile home'>PAK</span>"
+    f"<span class='board-arrow'>&rarr;</span>{tiles}</div>"
+    f"<div class='facts'><b>{intl}</b> international + <b>{len(scholarships) - intl}</b> Pakistani scholarships "
+    "&nbsp;·&nbsp; <b>Rs 0</b> to use &nbsp;·&nbsp; about <b>2 minutes</b> from CV to plan</div>"
+    "</div>", unsafe_allow_html=True)
+st.write("")
 
 tab1, tab2, tab3 = st.tabs(["1 · Your profile", "2 · Your matches", "3 · Plan and statement"])
 
 # ---------- Tab 1: Profile ----------
 with tab1:
-    left, right = st.columns([3, 2])
+    left, right = st.columns([3, 2], gap="large")
     with left:
+        st.markdown("<div class='section-lbl'>Tell us about yourself</div>", unsafe_allow_html=True)
         up = st.file_uploader("Upload your CV (PDF)", type=["pdf"])
-        text = st.text_area("Or tell us about yourself", height=200,
+        text = st.text_area("Or write it here", height=190, key="cv_text",
                             placeholder="Degree, CGPA, English test, work experience, projects, what you want to study...")
-        if st.button("Use a sample profile"):
-            st.session_state.sample = SAMPLE_CV
-            st.rerun()
-        if st.session_state.get("sample") and not text:
-            text = st.session_state.sample
-            st.info("Sample profile loaded: Ali Raza, BS Chemical Engineering, CGPA 3.45, no IELTS.")
-        go = st.button("Analyse my profile", type="primary", use_container_width=True)
+        b1, b2 = st.columns([1, 2])
+        b1.button("Use a sample profile", use_container_width=True,
+                  on_click=lambda: st.session_state.update(cv_text=SAMPLE_CV))
+        if text.startswith("Ali Raza (sample"):
+            st.caption("Sample profile loaded. Ali Raza is not a real person.")
+        go = b2.button("Analyse my profile", type="primary", use_container_width=True)
 
     if go:
         raw = text or ""
@@ -77,79 +110,110 @@ with tab1:
             reader = PdfReader(io.BytesIO(up.read()))
             raw = "\n".join((p.extract_text() or "") for p in reader.pages) + "\n" + raw
         if not raw.strip():
-            st.warning("Upload a CV or write a few lines about yourself.")
+            left.warning("Upload a CV or write a few lines about yourself.")
         else:
-            with st.status("Wazifa agent at work...", expanded=True) as status:
-                st.write("📄 Reading your CV")
+            with left.status("Wazifa agent at work...", expanded=True) as status:
+                st.write("Reading your CV")
                 try:
                     prof = llm.extract_profile(raw)
                 except Exception as e:
                     status.update(label="Could not reach the AI", state="error")
                     st.error(str(e))
                     st.stop()
-                st.write(f"🔎 Checking {len(scholarships)} scholarships against their official rules")
+                st.write(f"Checking {len(scholarships)} scholarships against their official rules")
                 time.sleep(0.4)
-                st.write("🧩 Finding gaps you can fix")
+                st.write("Finding gaps you can fix")
                 st.session_state.profile = prof
                 status.update(label="Done. Open 'Your matches'.", state="complete")
 
     with right:
         p = st.session_state.profile
-        if p:
-            st.markdown("#### What we understood")
-            st.markdown(f"**{p.get('name') or 'Student'}** · {p.get('field') or ''}")
-            p["target_level"] = st.selectbox("Next degree", engine.LEVELS,
-                                             index=engine.LEVELS.index(p["target_level"]) if p.get("target_level") in engine.LEVELS else 1)
-            p["cgpa"] = st.text_input("CGPA or %", value=str(p.get("cgpa") or ""))
-            p["english_test"] = st.text_input("English test (leave empty if none)", value=p.get("english_test") or "")
-            p["work_experience_years"] = st.number_input("Work experience (years)", 0.0, 40.0,
-                                                         float(p.get("work_experience_years") or 0), 0.5)
-            p["age"] = st.number_input("Age", 15, 60, int(p.get("age") or 23))
+        if not p:
+            st.markdown(
+                "<div class='datapage'><div class='datapage-head'>Your profile page</div>"
+                "<div class='datapage-body'><div class='dp-f wide'><div class='v' style='font-weight:500;color:#5E6E66'>"
+                "Your details will appear here after the analysis, so you can check and correct them.</div></div></div>"
+                "<div class='mrz'>P&lt;PAK&lt;&lt;STUDENT&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;</div></div>",
+                unsafe_allow_html=True)
+        else:
+            page = st.container()  # data page baad me bharte hain taake edits foran dikhen
+            with st.expander("Correct the details", expanded=False):
+                p["target_level"] = st.selectbox("Next degree", engine.LEVELS,
+                                                 index=engine.LEVELS.index(p["target_level"]) if p.get("target_level") in engine.LEVELS else 1)
+                p["cgpa"] = st.text_input("CGPA or %", value=str(p.get("cgpa") or ""))
+                p["english_test"] = st.text_input("English test (leave empty if none)", value=p.get("english_test") or "")
+                p["work_experience_years"] = st.number_input("Work experience (years)", 0.0, 40.0,
+                                                             float(p.get("work_experience_years") or 0), 0.5)
+                p["age"] = st.number_input("Age", 15, 60, int(p.get("age") or 23))
             p["full_funding_only"] = st.checkbox("Fully funded only", value=True)
-            if p.get("achievements"):
-                st.caption("Strengths found: " + " · ".join(p["achievements"][:5]))
+            name = p.get("name") or "Student"
+            chips = "".join(f"<span class='chip'>{E(a)}</span>" for a in (p.get("achievements") or [])[:5])
+            mrz = "P&lt;PAK&lt;&lt;" + E(name.upper()[:24]).replace(" ", "&lt;") + "&lt;" * 14
+            yrs = float(p.get("work_experience_years") or 0)
+            fields = [("Name", name), ("Field", p.get("field") or "-"), ("Next degree", p.get("target_level") or "-"),
+                      ("CGPA", p.get("cgpa") or "-"), ("English test", p.get("english_test") or "None yet"),
+                      ("Experience", f"{yrs:g} year" + ("" if yrs == 1 else "s")), ("Age", p.get("age") or "-")]
+            body = "".join(f"<div class='dp-f'><div class='k'>{k}</div><div class='v'>{E(str(v))}</div></div>" for k, v in fields)
+            if chips:
+                body += f"<div class='dp-f wide'><div class='k'>Strengths found</div><div class='v'>{chips}</div></div>"
+            page.markdown(f"<div class='datapage'><div class='datapage-head'>What we understood</div>"
+                          f"<div class='datapage-body'>{body}</div><div class='mrz'>{mrz}</div></div>",
+                          unsafe_allow_html=True)
+
+
+def boarding_pass(r: dict) -> str:
+    ev = r["_eval"]
+    cls, stamp, sub = {"Ready to apply": ("ready", "Ready", "to apply"),
+                       "Almost there": ("almost", "Almost", "fixable gaps")}.get(ev["status"], ("no", "Not a fit", "this cycle"))
+    items = "".join(f"<li class='ok'>{E(m)}</li>" for m in ev["met"])
+    items += "".join(f"<li class='fix'><span class='tag'>To fix</span>{E(g)}</li>" for g in ev["gaps"])
+    items += "".join(f"<li class='chk'><span class='tag'>Check</span>{E(x)}</li>" for x in ev.get("checks", []))
+    items += "".join(f"<li class='no'><span class='tag'>Blocks you</span>{E(x)}</li>" for x in ev["blockers"])
+    meta = f"<span>{E(r.get('funding', ''))}</span>" + "".join(f"<span>{E(l)}</span>" for l in r.get("levels", []))
+    ctry = r.get("country", "")
+    return (f"<div class='bp bp-{cls}'><div class='bp-main'>"
+            f"<div class='bp-route'><span class='code'>PAK</span><span class='path'></span>"
+            f"<span class='code'>{code(ctry)}</span><span class='ctry'>{E(ctry)}</span></div>"
+            f"<div class='bp-name'>{E(r['name'])}</div><div class='bp-meta'>{meta}</div>"
+            f"<div class='bp-covers'>{E(r.get('covers', ''))}</div><ul class='bp-checks'>{items}</ul>"
+            f"<a class='bp-link' href='{E(r.get('official_url', '#'))}' target='_blank' rel='noopener'>Official website &#8599;</a></div>"
+            f"<div class='bp-stub'><div class='k'>Match</div><div class='v'>{ev['score']}%</div>"
+            f"<div class='k'>Window</div><div class='w'>{E(window_text(r))}</div>"
+            f"<div class='stamp'>{stamp}<small>{sub}</small></div></div></div>")
+
 
 # ---------- Tab 2: Matches ----------
 with tab2:
     p = st.session_state.profile
     if not p:
-        st.info("Start in 'Your profile'.")
+        st.info("Start in 'Your profile'. Upload a CV or try the sample profile.")
     else:
         rows = engine.match_all(p, scholarships)
         ready = [r for r in rows if r["_eval"]["status"] == "Ready to apply"]
         almost = [r for r in rows if r["_eval"]["status"] == "Almost there"]
-        a, b, c = st.columns(3)
-        a.metric("Ready to apply", len(ready))
-        b.metric("Almost there (fixable gaps)", len(almost))
-        c.metric("Not a fit", len(rows) - len(ready) - len(almost))
-
+        st.markdown(
+            "<div class='sumboard'>"
+            f"<div class='sum ok'><div class='n'>{len(ready)}</div><div class='t'>Ready to apply</div></div>"
+            f"<div class='sum fix'><div class='n'>{len(almost)}</div><div class='t'>Almost there, gaps you can fix</div></div>"
+            f"<div class='sum off'><div class='n'>{len(rows) - len(ready) - len(almost)}</div><div class='t'>Not a fit this cycle</div></div>"
+            "</div>", unsafe_allow_html=True)
+        f1, f2 = st.columns([3, 2])
         countries = sorted({r.get("country", "") for r in rows})
-        pick = st.multiselect("Filter by country", countries)
-        show_no = st.toggle("Show scholarships you are not eligible for", value=False)
+        pick = f1.multiselect("Filter by country", countries)
+        f2.write("")
+        show_no = f2.toggle("Show scholarships you are not eligible for", value=False)
         for r in rows:
-            ev = r["_eval"]
             if pick and r.get("country") not in pick:
                 continue
-            if ev["status"] == "Not eligible" and not show_no:
+            if r["_eval"]["status"] == "Not eligible" and not show_no:
                 continue
-            cls = {"Ready to apply": "ready", "Almost there": "almost"}.get(ev["status"], "no")
-            met = "".join(f"<div>✅ {m}</div>" for m in ev["met"])
-            gaps = "".join(f"<div>🟠 {g}</div>" for g in ev["gaps"])
-            blk = "".join(f"<div>⛔ {x}</div>" for x in ev["blockers"])
-            gaps += "".join(f"<div>ℹ️ {x}</div>" for x in ev.get("checks", []))
-            st.markdown(f"""<div class='card {cls}'>
-<b>{r['name']}</b> · {r.get('country','')} <span style='float:right'><b>{ev['score']}%</b> · {ev['status']}</span><br>
-<span class='pill'>{r.get('funding','')}</span><span class='pill'>{', '.join(r.get('levels', []))}</span>
-<span class='pill'>🗓 {r.get('usual_window') or 'see website'}</span><br><small>{r.get('covers','')}</small>
-<div style='margin-top:6px'>{met}{gaps}{blk}</div>
-<small><a href='{r.get('official_url','#')}' target='_blank'>Official website</a></small></div>""",
-                        unsafe_allow_html=True)
+            st.markdown(boarding_pass(r), unsafe_allow_html=True)
 
 # ---------- Tab 3: Plan ----------
 with tab3:
     p = st.session_state.profile
     if not p:
-        st.info("Start in 'Your profile'.")
+        st.info("Start in 'Your profile'. Upload a CV or try the sample profile.")
     else:
         rows = [r for r in engine.match_all(p, scholarships) if r["_eval"]["status"] != "Not eligible"]
         if not rows:
@@ -167,9 +231,10 @@ with tab3:
                 with st.spinner("Writing from your real story..."):
                     st.session_state.statement = llm.draft_statement(p, s)
             if st.session_state.get("plan"):
-                st.markdown("### Action plan")
-                st.markdown(st.session_state.plan)
-                st.download_button("Download plan", st.session_state.plan, file_name="wazifa-plan.md")
+                with st.container(key="plan_panel"):
+                    st.markdown("### Action plan")
+                    st.markdown(st.session_state.plan)
+                    st.download_button("Download plan", st.session_state.plan, file_name="wazifa-plan.md")
             if st.session_state.get("statement"):
                 st.markdown("### Personal statement draft")
                 st.text_area("Edit freely", st.session_state.statement, height=380)
@@ -183,4 +248,5 @@ with tab3:
                 with st.chat_message("assistant"):
                     st.write(llm.ask(q, p, s, lang))
 
-st.caption("Wazifa AI · Built for Pak Angels GenAI Cohort 12 Mid Hackathon · Always confirm on the official website.")
+st.markdown("<div class='foot'>Wazifa AI · Built for Pak Angels GenAI Cohort 12 Mid Hackathon · "
+            "Always confirm dates and rules on the official website before applying.</div>", unsafe_allow_html=True)
