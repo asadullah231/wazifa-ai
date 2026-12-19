@@ -14,6 +14,7 @@ from pypdf import PdfReader
 
 import engine
 import llm
+import viz
 
 st.set_page_config(page_title="Wazifa AI · Free opportunity advisor", page_icon="🎓", layout="wide",
                    initial_sidebar_state="collapsed")
@@ -185,6 +186,10 @@ def card(r: dict) -> str:
     items += "".join(f"<li class='fix'>{E(g)}</li>" for g in ev["gaps"])
     items += "".join(f"<li class='chk'>{E(x)}</li>" for x in ev.get("checks", []))
     items += "".join(f"<li class='no'>{E(x)}</li>" for x in ev["blockers"])
+    marks = ([("ok", m) for m in ev["met"]] + [("fix", g) for g in ev["gaps"]]
+             + [("chk", x) for x in ev.get("checks", [])] + [("no", x) for x in ev["blockers"]])
+    dots = ("<div class='dots'>" + "".join(f"<i class='d-{k}' title='{E(t)}'></i>" for k, t in marks)
+            + f"<span>{len(ev['met'])} of {len(marks)} rules met</span></div>") if marks else ""
     reqs = (r.get("other_requirements") or [])[:3]
     also = f"<div class='also'><b>Also needs:</b> {E(' · '.join(reqs))}</div>" if reqs else ""
     return (f"<article class='oc oc-{cls}'>"
@@ -193,7 +198,7 @@ def card(r: dict) -> str:
             f"<h3 class='oc-name'>{E(r['name'])}</h3>"
             f"<div class='oc-sub'>{E(' · '.join(x for x in sub if x))}</div>"
             f"<div class='meter'><div class='bar'><i style='width:{ev['score']}%'></i></div><span>{ev['score']}% match</span></div>"
-            f"<div class='oc-when'><span>When</span>{E(window_text(r))}</div>{lead}"
+            f"{dots}<div class='oc-when'><span>When</span>{E(window_text(r))}</div>{lead}"
             f"<details><summary>Why this result</summary><ul class='checks'>{items}</ul>"
             f"<div class='covers'><b>Covers:</b> {E(r.get('covers', ''))}</div>{also}</details>"
             f"<a class='oc-link' href='{E(r.get('official_url', '#'))}' target='_blank' rel='noopener'>Official website &rarr;</a>"
@@ -234,12 +239,12 @@ with tab2:
         rows = [r for r in engine.match_all(p, ops) if r.get("type", "Scholarship") in want]
         ready = [r for r in rows if r["_eval"]["status"] == "Ready to apply"]
         almost = [r for r in rows if r["_eval"]["status"] == "Almost there"]
-        st.markdown(
-            "<div class='stats'>"
-            f"<div class='stat'><span class='st st-ready'><i></i>Ready to apply</span><b>{len(ready)}</b><p>You meet every rule we can check</p></div>"
-            f"<div class='stat'><span class='st st-almost'><i></i>Almost there</span><b>{len(almost)}</b><p>One or two gaps you can fix</p></div>"
-            f"<div class='stat'><span class='st st-no'><i></i>Not a fit</span><b>{len(rows) - len(ready) - len(almost)}</b><p>Blocked this cycle</p></div>"
-            "</div>" + closing_soon(rows), unsafe_allow_html=True)
+        st.markdown(viz.waffle(rows), unsafe_allow_html=True)
+        st.markdown("<div class='sec'>At a glance</div>", unsafe_allow_html=True)
+        v1, v2 = st.columns(2, gap="medium")
+        v1.markdown(viz.by_type(rows), unsafe_allow_html=True)
+        v2.markdown(viz.gap_impact(rows), unsafe_allow_html=True)
+        st.markdown(viz.timeline(rows) + closing_soon(rows), unsafe_allow_html=True)
         st.markdown("<div class='sec'>Your matches</div>", unsafe_allow_html=True)
         kinds = st.pills("Type", sorted({r.get("type", "Scholarship") for r in rows}), selection_mode="multi",
                          label_visibility="collapsed")
