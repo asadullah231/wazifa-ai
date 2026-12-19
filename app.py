@@ -204,6 +204,19 @@ def stepper(n):
         for i, t in enumerate(names)) + "</div>", unsafe_allow_html=True)
 
 
+# ================= 0. Email ka Yes / Not for me link =================
+qp = st.query_params
+if qp.get("answer") in ("yes", "no") and qp.get("id") and qp.get("t") and not st.session_state.get("answered"):
+    res = agent.answer(qp.get("id"), qp.get("t"), qp.get("answer"))
+    st.session_state.answered = True
+    if res and qp.get("answer") == "yes":
+        st.toast(f"Great. {res.get('title') or 'This opportunity'} is marked as applying. Sign in to open your application pack.")
+    elif res:
+        st.toast("Got it. We removed it from your list and will keep looking.")
+    else:
+        st.toast("This link has expired. Sign in to see your list.")
+    st.query_params.clear()
+
 # ================= 1. Landing + sign in =================
 if not st.session_state.user:
     topbar(show_user=False)
@@ -389,8 +402,10 @@ STEPS = [("searching", "Searching the web for new opportunities that fit your go
 
 def agent_feed_html(f):
     f = {k: (v.replace(" — ", ", ").replace("—", ", ") if isinstance(v, str) else v) for k, v in f.items()}
+    badge = ("<span class='st st-ready'><i></i>You're applying</span>" if f.get("answer") == "yes"
+             else "<span class='st st-almost'><i></i>New · pack ready</span>")
     return (f"<article class='oc oc-ready'><div class='oc-top'><span class='type'>Found by your agent</span>"
-            f"<span class='st st-ready'><i></i>Pack ready</span></div>"
+            f"{badge}</div>"
             f"<h3 class='oc-name'>{E(f.get('title', ''))}</h3><div class='oc-sub'>{E(f.get('org', ''))}</div>"
             f"<div class='oc-when'><span>When</span>{E(f.get('deadline') or 'Check the official page')}</div>"
             f"<div class='lead fix' style='background:var(--accent-soft);color:var(--accent-ink)'>{E(f.get('why', ''))}</div>"
@@ -439,6 +454,7 @@ with tab_ag:
                     else:
                         box.update(label="Still working. Check back in a minute.", state="running")
         stu, items = agent.feed(me)
+        items = [f for f in items if f.get("answer") != "no"]  # "Not for me" wale chhupa do
         if stu and stu.get("last_run"):
             try:  # n8n UTC deta hai, Pakistan time me dikhao
                 from datetime import datetime, timedelta, timezone
@@ -454,6 +470,14 @@ with tab_ag:
             st.markdown(f"<div class='sec'>{len(items)} found for you, each with an application pack</div>", unsafe_allow_html=True)
             for i, f in enumerate(items):
                 st.markdown(agent_feed_html(f), unsafe_allow_html=True)
+                if not f.get("answer"):
+                    y, n_, _sp = st.columns([2, 1.2, 3])
+                    if y.button("Yes, I want to apply", key=f"y{i}", type="primary", use_container_width=True):
+                        agent.answer(f.get("id"), f.get("token"), "yes")
+                        st.rerun()
+                    if n_.button("Not for me", key=f"n{i}", use_container_width=True):
+                        agent.answer(f.get("id"), f.get("token"), "no")
+                        st.rerun()
                 with st.expander("Open the application pack"):
                     st.markdown((f.get("pack") or "").replace(" — ", ", ").replace("—", ", "))
                     st.download_button("Download pack", f.get("pack") or "", key=f"dl{i}",

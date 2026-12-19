@@ -1,0 +1,137 @@
+{
+ "name": "Wazifa — Answer (webhook)",
+ "nodes": [
+  {
+   "id": "9bcf050d-4d2a-5160-a3f0-4e3e8e28378e",
+   "name": "Answer Request",
+   "webhookId": "a960bf95-549f-5ac2-8613-b1fe8e341457",
+   "type": "n8n-nodes-base.webhook",
+   "typeVersion": 2.1,
+   "position": [
+    0,
+    300
+   ],
+   "parameters": {
+    "httpMethod": "POST",
+    "path": "wazifa-answer",
+    "authentication": "headerAuth",
+    "responseMode": "responseNode",
+    "options": {}
+   },
+   "credentials": {
+    "httpHeaderAuth": {
+     "id": "rSXmLIRcizxWTQ2Q",
+     "name": "Wazifa app key (header)"
+    }
+   }
+  },
+  {
+   "id": "41a351e9-92ba-5123-a089-5570f53c5b27",
+   "name": "Save Answer",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1.1,
+   "alwaysOutputData": true,
+   "position": [
+    220,
+    300
+   ],
+   "parameters": {
+    "operation": "update",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "0vWps32XY0gFRRip"
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": [
+      {
+       "keyName": "id",
+       "keyValue": "={{ Number($json.body.id) }}"
+      },
+      {
+       "keyName": "token",
+       "keyValue": "={{ String($json.body.token || 'none') }}"
+      }
+     ]
+    },
+    "columns": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "answer": "={{ $json.body.answer === 'yes' ? 'yes' : 'no' }}",
+      "seen": true
+     },
+     "schema": [
+      {
+       "id": "answer",
+       "displayName": "answer",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true
+      },
+      {
+       "id": "seen",
+       "displayName": "seen",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "boolean",
+       "canBeUsedToMatch": true
+      }
+     ]
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "cbeeebcf-ce05-54f6-acd4-48ff936f8d74",
+   "name": "Reply Answer",
+   "type": "n8n-nodes-base.respondToWebhook",
+   "typeVersion": 1.4,
+   "position": [
+    440,
+    300
+   ],
+   "parameters": {
+    "respondWith": "json",
+    "responseBody": "={{ JSON.stringify({ ok: !!$json.id, title: $json.title || '', email: $json.email || '' }) }}",
+    "options": {
+     "responseCode": 200
+    }
+   }
+  }
+ ],
+ "connections": {
+  "Answer Request": {
+   "main": [
+    [
+     {
+      "node": "Save Answer",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Save Answer": {
+   "main": [
+    [
+     {
+      "node": "Reply Answer",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "saveManualExecutions": true,
+  "saveDataErrorExecution": "all",
+  "saveDataSuccessExecution": "all",
+  "timezone": "Asia/Karachi",
+  "executionOrder": "v1"
+ }
+}

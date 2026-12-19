@@ -104,6 +104,7 @@
    "type": "@n8n/n8n-nodes-langchain.agent",
    "typeVersion": 3.1,
    "executeOnce": true,
+   "onError": "continueErrorOutput",
    "position": [
     660,
     300
@@ -113,8 +114,8 @@
     "text": "={{ 'STUDENT GOALS: ' + $('Get Student').first().json.goals + '\\nSTUDENT PROFILE (from CV): ' + $('Get Student').first().json.profile }}",
     "hasOutputParser": true,
     "options": {
-     "systemMessage": "=You are the scout agent of Wazifa AI, a free opportunity advisor for Pakistani students.\nToday is {{ $now.toFormat('d LLLL yyyy') }}.\nYour job: find NEW opportunities this student can apply to in the next 12 months, using the web_search tool.\n\nHow to work:\n1. Read the student's goals, stage, field, regions and CV facts.\n2. Run 3 to 5 focused searches (for example: \"<field> fully funded masters scholarship 2027 international students\",\n   \"<field> summer research internship 2027 international undergraduates\"). Prefer official program pages.\n3. Keep only opportunities that are: open to Pakistani citizens (or all nationalities), match one of the student's goals,\n   accept the student's current stage, and have a deadline or window after today.\n4. Skip these, the student already sees them, including the same program under another name or a sub-fund of it: ADB-Japan Scholarship Program (JSP); Aga Khan Foundation International Scholarship; Asian Development Bank Internship Program; Aspire Leaders Program; Australia Awards Scholarships (Pakistan); CERN Summer Student Programme; CM Punjab Honhaar Scholarship; Chevening Scholarships; Chinese Government Scholarship (Type A, via HEC); Commonwealth Masters Scholarships (via HEC); Commonwealth PhD Scholarships (via HEC); DAAD EPOS Development-Related Postgraduate Courses; Erasmus Mundus Joint Masters Scholarships; France Excellence Eiffel Scholarship; Fulbright Degree Program (USEFP Pakistan); Fulbright Foreign Language Teaching Assistant (FLTA) Program; Gates Cambridge Scholarship; Global Korea Scholarship (GKS) Graduate, Embassy Track; Google Summer of Code; HEC Need-Based Scholarship; HEC Overseas Scholarship Phase-III (MS/MPhil leading to PhD, PhD); Hubert H. Humphrey Fellowship Program (Pakistan); Hult Prize; Humboldt Research Fellowship; IsDB Merit Scholarship Program for High Technology (MSP); Joint Japan/World Bank Graduate Scholarship Program; KAUST Fellowship (MS, MS/PhD, PhD); KAUST Visiting Student Research Program (VSRP); Kennedy-Lugar Youth Exchange and Study (YES) Program; Knight-Hennessy Scholars; MEXT Japanese Government Scholarship (Research Students, Embassy route); Marie Sklodowska-Curie Postdoctoral Fellowships (European); Microsoft Imagine Cup 2027; Mitacs Globalink Research Internship; NL Scholarship (formerly Holland Scholarship); OIST Research Internship; Outreachy Internships; PEEF Chief Minister Merit Scholarship (CMMS) for PhD Abroad; PEEF Scholarships (Punjab Educational Endowment Fund); Pakistan Acumen Fellowship; Rhodes Scholarship for Pakistan; Rotary Peace Fellowship; Schwarzman Scholars; Stipendium Hungaricum (via HEC); Summer@EPFL; Swiss Government Excellence Scholarships (Research and PhD); Turkiye Burslari (Turkiye Scholarships); UNICEF Internship Programme; World Bank Group Pioneers Internship; Yale World Fellows Program; Yale Young Global Scholars (YYGS).\n5. Never invent a deadline, amount or rule. If the page does not say it, write \"Check the official page\".\n6. The url must be the program's official page, not a blog, news site or aggregator.\n\nWrite in plain English with no em-dashes. Return at most 5 opportunities. If nothing new and real fits, return an empty list.",
-     "maxIterations": 10
+     "systemMessage": "=You are the scout agent of Wazifa AI, a free opportunity advisor for Pakistani students.\nToday is {{ $now.toFormat('d LLLL yyyy') }}.\nYour job: find NEW opportunities this student can apply to in the next 12 months, using the web_search tool.\n\nHow to work:\n1. Read the student's goals, stage, field, regions and CV facts.\n2. Run 3 to 5 focused searches, never more than 5, then stop searching and give your answer (for example: \"<field> fully funded masters scholarship 2027 international students\",\n   \"<field> summer research internship 2027 international undergraduates\"). Prefer official program pages.\n3. Keep only opportunities that are: open to Pakistani citizens (the page names Pakistan, or says all nationalities or developing countries that include Pakistan; drop anything limited to one region such as Africa, Latin America, ASEAN or EU citizens, and drop it if you are not sure), match one of the student's goals,\n   accept the student's current stage, and have a deadline or window after today.\n4. Skip these, the student already sees them, including the same program under another name or a sub-fund of it: ADB-Japan Scholarship Program (JSP); Aga Khan Foundation International Scholarship; Asian Development Bank Internship Program; Aspire Leaders Program; Australia Awards Scholarships (Pakistan); CERN Summer Student Programme; CM Punjab Honhaar Scholarship; Chevening Scholarships; Chinese Government Scholarship (Type A, via HEC); Commonwealth Masters Scholarships (via HEC); Commonwealth PhD Scholarships (via HEC); DAAD EPOS Development-Related Postgraduate Courses; Erasmus Mundus Joint Masters Scholarships; France Excellence Eiffel Scholarship; Fulbright Degree Program (USEFP Pakistan); Fulbright Foreign Language Teaching Assistant (FLTA) Program; Gates Cambridge Scholarship; Global Korea Scholarship (GKS) Graduate, Embassy Track; Google Summer of Code; HEC Need-Based Scholarship; HEC Overseas Scholarship Phase-III (MS/MPhil leading to PhD, PhD); Hubert H. Humphrey Fellowship Program (Pakistan); Hult Prize; Humboldt Research Fellowship; IsDB Merit Scholarship Program for High Technology (MSP); Joint Japan/World Bank Graduate Scholarship Program; KAUST Fellowship (MS, MS/PhD, PhD); KAUST Visiting Student Research Program (VSRP); Kennedy-Lugar Youth Exchange and Study (YES) Program; Knight-Hennessy Scholars; MEXT Japanese Government Scholarship (Research Students, Embassy route); Marie Sklodowska-Curie Postdoctoral Fellowships (European); Microsoft Imagine Cup 2027; Mitacs Globalink Research Internship; NL Scholarship (formerly Holland Scholarship); OIST Research Internship; Outreachy Internships; PEEF Chief Minister Merit Scholarship (CMMS) for PhD Abroad; PEEF Scholarships (Punjab Educational Endowment Fund); Pakistan Acumen Fellowship; Rhodes Scholarship for Pakistan; Rotary Peace Fellowship; Schwarzman Scholars; Stipendium Hungaricum (via HEC); Summer@EPFL; Swiss Government Excellence Scholarships (Research and PhD); Turkiye Burslari (Turkiye Scholarships); UNICEF Internship Programme; World Bank Group Pioneers Internship; Yale World Fellows Program; Yale Young Global Scholars (YYGS).\n5. Never invent a deadline, amount or rule. If the page does not say it, write \"Check the official page\".\n6. The url must be the program's official page, not a blog, news site or aggregator.\n\nWrite in plain English with no em-dashes. Return at most 5 opportunities. If nothing new and real fits, return an empty list.",
+     "maxIterations": 20
     }
    }
   },
@@ -270,6 +271,62 @@
       }
      ],
      "combinator": "and"
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "efbda497-9e71-59f5-9b4a-2b7fa297ca34",
+   "name": "Status: Agent Failed",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1.1,
+   "executeOnce": true,
+   "position": [
+    880,
+    520
+   ],
+   "parameters": {
+    "operation": "update",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "LILorW9bVNTYZ1hL"
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": [
+      {
+       "keyName": "email",
+       "keyValue": "={{ $('Start').first().json.email }}"
+      }
+     ]
+    },
+    "columns": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "status": "done: the agent could not finish this time, please run it again",
+      "last_run": "={{ $now.toISO() }}"
+     },
+     "schema": [
+      {
+       "id": "status",
+       "displayName": "status",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true
+      },
+      {
+       "id": "last_run",
+       "displayName": "last_run",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "dateTime",
+       "canBeUsedToMatch": true
+      }
+     ]
     },
     "options": {}
    }
@@ -524,7 +581,9 @@
       "deadline": "={{ $json.deadline }}",
       "why": "={{ $json.why }}",
       "pack": "={{ $json.text }}",
-      "seen": false
+      "seen": false,
+      "token": "={{ Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2) }}",
+      "answer": ""
      },
      "schema": [
       {
@@ -616,11 +675,130 @@
        "display": true,
        "type": "boolean",
        "canBeUsedToMatch": true
+      },
+      {
+       "id": "token",
+       "displayName": "token",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true
+      },
+      {
+       "id": "answer",
+       "displayName": "answer",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true
       }
      ]
     },
     "options": {}
    }
+  },
+  {
+   "id": "e2ea3111-912b-58d0-b5db-5efebbe132e7",
+   "name": "Should Email?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "executeOnce": true,
+   "position": [
+    3080,
+    200
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "daily",
+       "leftValue": "={{ String($('Start').first().json.run_id || '') }}",
+       "rightValue": "daily-",
+       "operator": {
+        "type": "string",
+        "operation": "startsWith"
+       }
+      },
+      {
+       "id": "real",
+       "leftValue": "={{ /^demo-|\\.test$/.test($('Start').first().json.email) }}",
+       "rightValue": "",
+       "operator": {
+        "type": "boolean",
+        "operation": "false",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "696a21ab-7ec6-5297-aff4-dd5baee3d986",
+   "name": "Write Email",
+   "type": "n8n-nodes-base.set",
+   "typeVersion": 3.4,
+   "position": [
+    3300,
+    200
+   ],
+   "parameters": {
+    "assignments": {
+     "assignments": [
+      {
+       "id": "to",
+       "name": "to",
+       "value": "={{ $('Start').first().json.email }}",
+       "type": "string"
+      },
+      {
+       "id": "sub",
+       "name": "subject",
+       "value": "={{ (() => { const n = $('Save To Feed').all().length; return n + ' new ' + (n === 1 ? 'opportunity matches' : 'opportunities match') + ' your CV'; })() }}",
+       "type": "string"
+      },
+      {
+       "id": "html",
+       "name": "html",
+       "value": "={{ (() => { const rows = $('Save To Feed').all().map(i => i.json); const name = (() => { try { return (JSON.parse($('Get Student').first().json.profile || '{}').name || '').split(' (')[0].split(' ')[0]; } catch (e) { return ''; } })(); const esc = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); const link = (r, a) => 'https://wazifa-ai-jbe5pwyozuzc46npgzkfby.streamlit.app/?answer=' + a + '&id=' + r.id + '&t=' + r.token; const btn = (href, label, bg, fg) => '<a href=\"' + href + '\" style=\"display:inline-block;padding:10px 16px;border-radius:10px;background:' + bg + ';color:' + fg + ';text-decoration:none;font-weight:600;margin-right:8px\">' + label + '</a>'; const cards = rows.map(r => '<div style=\"border:1px solid #E6E8EC;border-radius:14px;padding:16px 18px;margin:14px 0\">' + '<div style=\"font-size:17px;font-weight:700;color:#0B1220\">' + esc(r.title) + '</div>' + '<div style=\"color:#5B6474;font-size:14px;margin:2px 0 8px\">' + esc(r.org) + ' &middot; ' + esc(r.deadline) + '</div>' + '<div style=\"color:#065F46;background:#ECF8F2;border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:12px\">' + esc(r.why) + '</div>' + btn(link(r, 'yes'), 'Yes, prepare my application', '#0F9D6B', '#fff') + btn(link(r, 'no'), 'Not for me', '#F1F3F5', '#0B1220') + '<div style=\"margin-top:10px;font-size:13px\"><a href=\"' + esc(r.url) + '\" style=\"color:#065F46\">Official page</a></div></div>').join(''); return '<div style=\"font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#0B1220\">' + '<div style=\"font-size:20px;font-weight:800\">Wazifa AI</div>' + '<p>Hi' + (name ? ' ' + esc(name) : '') + ', your agent checked the web this morning and found ' + rows.length + ' new ' + (rows.length === 1 ? 'opportunity' : 'opportunities') + ' that match your CV and goals. Your application pack is already drafted for each one.</p>' + '<p>Do you want to apply?</p>' + cards + '<p style=\"color:#5B6474;font-size:13px\">You always submit yourself on the official portal. Turn off daily checks any time in Wazifa AI, Your agent tab.</p></div>'; })() }}",
+       "type": "string"
+      }
+     ]
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "504debd7-ffcc-5a3e-a38c-e59069dcec05",
+   "name": "Send Email",
+   "disabled": true,
+   "type": "n8n-nodes-base.gmail",
+   "typeVersion": 2.1,
+   "position": [
+    3520,
+    200
+   ],
+   "parameters": {
+    "sendTo": "={{ $json.to }}",
+    "subject": "={{ $json.subject }}",
+    "emailType": "html",
+    "message": "={{ $json.html }}",
+    "options": {
+     "appendAttribution": false,
+     "senderName": "Wazifa AI"
+    }
+   },
+   "webhookId": "15674d90-f456-4efb-ae37-d8d2d576aa0a"
   },
   {
    "id": "2dd6e87d-51cb-5e61-a47e-576eec428b17",
@@ -680,6 +858,39 @@
   }
  ],
  "connections": {
+  "Status: Done": {
+   "main": [
+    [
+     {
+      "node": "Should Email?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Should Email?": {
+   "main": [
+    [
+     {
+      "node": "Write Email",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Write Email": {
+   "main": [
+    [
+     {
+      "node": "Send Email",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
   "Start": {
    "main": [
     [
@@ -718,6 +929,13 @@
     [
      {
       "node": "Split Opportunities",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Status: Agent Failed",
       "type": "main",
       "index": 0
      }

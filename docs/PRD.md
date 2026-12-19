@@ -74,6 +74,8 @@ We found no official figure for how many students miss deadlines, so we do not c
 
 **R10. Application pack, human submits.** For each new find, the agent reads the official page and writes a pack: fit check, documents to prepare, answers drafted from the CV for the page's questions, a dated timeline and a reminder to submit on the official portal. The agent never submits for the student: programs require the applicant's own login, declarations and referees.
 
+**R11. Morning email with a yes or no.** After a daily run that finds something new, the student gets one email: each new opportunity with its deadline, why it fits, and two buttons, "Yes, prepare my application" and "Not for me". Yes marks it as applying in the app, with the pack ready; no removes it from the list. Each button carries a one-time token, so a forwarded link cannot change another student's list. Demo and test accounts never get email.
+
 ---
 
 ## 4. Tools and technologies
@@ -112,9 +114,9 @@ Architecture: sign up → goals → CV → AI extracts profile → rule engine c
 
 ## 6. Scope
 
-**In scope (hackathon build):** R1 to R10, accounts, the scout and application agent with a daily watch, 51 verified opportunities (26 scholarships, 10 internships, 4 fellowships, 4 leadership programs, 4 research grants, 2 competitions, 1 summer school), matching by the student's current stage (student, fresh graduate, early or mid-career), a deadline radar, a 12-month roadmap, English and Roman Urdu advice, deployed app, demo video.
+**In scope (hackathon build):** R1 to R11, accounts, the scout and application agent with a daily watch, 51 verified opportunities (26 scholarships, 10 internships, 4 fellowships, 4 leadership programs, 4 research grants, 2 competitions, 1 summer school), matching by the student's current stage (student, fresh graduate, early or mid-career), a deadline radar, a 12-month roadmap, English and Roman Urdu advice, deployed app, demo video.
 
-**Out of scope (later):** email and WhatsApp alerts (the email step is built but off until a sender mailbox is connected), Urdu script UI, automatic re-check of the 51 verified entries, university admission matching, a production database. **Never in scope:** submitting applications for the student.
+**Out of scope (later):** WhatsApp alerts, Urdu script UI, automatic re-check of the 51 verified entries, university admission matching, a production database. **Never in scope:** submitting applications for the student.
 
 **Limiting step:** verifying scholarship data against official sites. It was started first, in parallel with coding.
 

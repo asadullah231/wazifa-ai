@@ -46,7 +46,7 @@
       {
        "id": "r",
        "name": "run_id",
-       "value": "={{ $now.toISO() }}",
+       "value": "={{ $json.body.as_daily === true ? 'daily-' + $now.toFormat('yyyy-LL-dd') : $now.toISO() }}",
        "type": "string"
       }
      ]

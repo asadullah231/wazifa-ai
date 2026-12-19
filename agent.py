@@ -50,3 +50,9 @@ def feed(email):
         return None, []
     s = r.get("student") or {}
     return (s if s.get("email") else None), sorted(r.get("feed") or [], key=lambda f: f.get("id", 0), reverse=True)
+
+
+def answer(feed_id, token, ans):
+    """Email ya app se: 'yes' (apply karna hai) ya 'no' (not for me)."""
+    r = _post("wazifa-answer", {"id": feed_id, "token": token, "answer": ans})
+    return r if r and r.get("ok") else None
