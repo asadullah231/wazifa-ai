@@ -83,7 +83,7 @@ def card(r: dict) -> str:
             + f"<span>{len(ev['met'])} of {len(marks)} rules met</span></div>") if marks else ""
     reqs = (r.get("other_requirements") or [])[:3]
     also = f"<div class='also'><b>Also needs:</b> {E(' · '.join(reqs))}</div>" if reqs else ""
-    return (f"<article class='oc oc-{cls}'>"
+    return (f"<article class='oc oc-{cls}' id='{viz.anchor(r)}'>"
             f"<div class='oc-top'><span class='type'>{E(r.get('type', 'Scholarship'))}</span>"
             f"<span class='st st-{cls}'><i></i>{label}</span></div>"
             f"<h3 class='oc-name'>{E(r['name'])}</h3>"
@@ -113,9 +113,9 @@ def closing_soon(rows) -> str:
         return ""
     soon.sort(key=lambda x: x[0])
     items = "".join(
-        f"<div class='cs'><div class='cs-d'><b>{d.strftime('%d')}</b>{d.strftime('%b')}</div><div>"
+        f"<a class='cs' href='#{viz.anchor(r)}' title='See details'><div class='cs-d'><b>{d.strftime('%d')}</b>{d.strftime('%b')}</div><div>"
         f"<div class='cs-n'>{E(r['name'])}</div><div class='cs-t'>{E(r.get('type', 'Scholarship'))} · {(d - today).days} days left</div>"
-        f"</div></div>" for d, r in soon[:6])
+        f"</div></a>" for d, r in soon[:6])
     return f"<div class='sec'>Closing soon for you</div><div class='cs-row'>{items}</div>"
 
 

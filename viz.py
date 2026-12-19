@@ -115,6 +115,11 @@ def _window_months(r) -> tuple[set, int | None]:
     return months, dl
 
 
+def anchor(r) -> str:
+    """Card ka html id, taake timeline/closing-soon se click karke wahan pohanch sakein."""
+    return "oc-" + re.sub(r"[^a-z0-9]+", "-", str(r.get("id") or r.get("name", "")).lower()).strip("-")
+
+
 def timeline(rows, limit: int = 10) -> str:
     """12 mahine ka gantt: har open match ki window + deadline dot."""
     today = date.today()
@@ -150,10 +155,11 @@ def timeline(rows, limit: int = 10) -> str:
                 bar = (f"<i class='tl-on tl-{cls}' style='animation-delay:{j * 60 + i * 20}ms' data-tip='{tip}' "
                        f"data-l='{int(left)}' data-r='{int(right)}'></i>")
             cells += f"<div class='tl-c'>{bar}{mark}</div>"
-        body.append(f"<div class='tl-row'><div class='tl-n' title='{E(r['name'])}'>{E(r['name'])}"
-                    f"<small>{E(r.get('type', 'Scholarship'))}</small></div>{cells}</div>")
+        body.append(f"<a class='tl-row tl-link' href='#{anchor(r)}' title='See details: {E(r['name'])}'>"
+                    f"<div class='tl-n'>{E(r['name'])}"
+                    f"<small>{E(r.get('type', 'Scholarship'))} · details &darr;</small></div>{cells}</a>")
     return (f"<div class='viz tl'><div class='viz-h'>Your year at a glance</div>"
-            f"<div class='viz-s'>When each of your open matches takes applications. Dot = official deadline.</div>"
+            f"<div class='viz-s'>When each of your open matches takes applications. Dot = official deadline. Click a row for details.</div>"
             f"<div class='lg'><span><i class='sw sw-ready'></i>Ready to apply</span><span><i class='sw sw-almost'></i>Almost there</span>"
             f"<span><b class='dl dl-lg'></b>Deadline</span></div>"
             f"<div class='tl-grid'><div class='tl-row tl-head'><div class='tl-n'></div>{head}</div>{''.join(body)}</div></div>")
